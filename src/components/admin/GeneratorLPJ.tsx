@@ -546,14 +546,22 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                 {tujuanList.map((tuj, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs text-white"
+                    className="flex items-start justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800"
                   >
-                    <span>
-                      {idx + 1}. {tuj}
-                    </span>
+                    <span className="shrink-0 mr-2 text-slate-500 font-mono mt-1">{idx + 1}.</span>
+                    <textarea
+                      value={tuj}
+                      onChange={(e) => {
+                        const newList = [...tujuanList];
+                        newList[idx] = e.target.value;
+                        setTujuanList(newList);
+                      }}
+                      rows={2}
+                      className="flex-1 bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-white resize-none text-xs p-1"
+                    />
                     <button
                       onClick={() => handleRemoveTujuan(idx)}
-                      className="p-1 text-slate-500 hover:text-red-400 cursor-pointer"
+                      className="p-1 text-slate-500 hover:text-red-400 cursor-pointer ml-2 mt-0.5"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -595,11 +603,17 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                     key={tm.id}
                     className="flex items-center justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800"
                   >
-                    <div>
-                      <span className="font-bold text-white block">{tm.nama}</span>
-                      <span className="text-[11px] text-amber-400 font-mono">
-                        {tm.peran}
-                      </span>
+                    <div className="flex-1 mr-2 space-y-1">
+                      <input
+                        value={tm.nama}
+                        onChange={(e) => setTeamMembers(prev => prev.map(t => t.id === tm.id ? { ...t, nama: e.target.value } : t))}
+                        className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded font-bold text-white block p-1"
+                      />
+                      <input
+                        value={tm.peran}
+                        onChange={(e) => setTeamMembers(prev => prev.map(t => t.id === tm.id ? { ...t, peran: e.target.value } : t))}
+                        className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-[11px] text-amber-400 font-mono p-1"
+                      />
                     </div>
                     <button
                       onClick={() =>
@@ -661,9 +675,23 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                     className="p-2.5 bg-slate-950 rounded-xl border border-slate-800 space-y-1"
                   >
                     <div className="flex justify-between items-center text-[11px] font-mono text-amber-400 font-bold">
-                      <span>
-                        Hari ke-{ag.hari_ke} ({ag.tanggal})
-                      </span>
+                      <div className="flex items-center gap-1">
+                        <span>Hari ke-</span>
+                        <input
+                          type="number"
+                          value={ag.hari_ke}
+                          onChange={(e) => setAgendaItems(prev => prev.map(a => a.id === ag.id ? { ...a, hari_ke: Number(e.target.value) } : a))}
+                          className="w-12 bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-amber-400 p-0"
+                        />
+                        <span> (</span>
+                        <input
+                          type="date"
+                          value={ag.tanggal}
+                          onChange={(e) => setAgendaItems(prev => prev.map(a => a.id === ag.id ? { ...a, tanggal: e.target.value } : a))}
+                          className="bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-amber-400 p-0"
+                        />
+                        <span>)</span>
+                      </div>
                       <button
                         onClick={() =>
                           setAgendaItems((prev) => prev.filter((a) => a.id !== ag.id))
@@ -673,7 +701,12 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                         <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
-                    <p className="text-slate-300 text-xs">{ag.agenda}</p>
+                    <textarea
+                      value={ag.agenda}
+                      onChange={(e) => setAgendaItems(prev => prev.map(a => a.id === ag.id ? { ...a, agenda: e.target.value } : a))}
+                      rows={2}
+                      className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-slate-300 text-xs p-1 resize-none mt-1"
+                    />
                   </div>
                 ))}
               </div>
@@ -726,14 +759,20 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                 {evaluationPoints.map((ev) => (
                   <div
                     key={ev.id}
-                    className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1 text-xs"
+                    className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2 text-xs relative"
                   >
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded text-[10px] border border-amber-500/20">
-                        {ev.kategori}
-                      </span>
-                      <span
-                        className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded ${
+                    <div className="flex justify-between items-center pr-6">
+                      <select
+                        value={ev.kategori}
+                        onChange={(e) => setEvaluationPoints(prev => prev.map(p => p.id === ev.id ? { ...p, kategori: e.target.value as EvaluationCategory } : p))}
+                        className="font-bold text-amber-300 bg-amber-500/10 px-1 py-0.5 rounded text-[10px] border border-amber-500/20 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      >
+                        {EVAL_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                      <select
+                        value={ev.prioritas}
+                        onChange={(e) => setEvaluationPoints(prev => prev.map(p => p.id === ev.id ? { ...p, prioritas: e.target.value as PriorityLevel } : p))}
+                        className={`text-[10px] uppercase font-bold px-1 py-0.5 rounded focus:outline-none focus:ring-1 focus:ring-amber-500 ${
                           ev.prioritas === 'tinggi'
                             ? 'bg-red-500/20 text-red-300'
                             : ev.prioritas === 'sedang'
@@ -741,10 +780,23 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                             : 'bg-slate-800 text-slate-400'
                         }`}
                       >
-                        {ev.prioritas}
-                      </span>
+                        <option value="tinggi">TINGGI</option>
+                        <option value="sedang">SEDANG</option>
+                        <option value="rendah">RENDAH</option>
+                      </select>
                     </div>
-                    <p className="text-slate-300 mt-1">{ev.temuan}</p>
+                    <button
+                      onClick={() => setEvaluationPoints(prev => prev.filter(p => p.id !== ev.id))}
+                      className="absolute top-2 right-2 p-1 text-slate-500 hover:text-red-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <textarea
+                      value={ev.temuan}
+                      onChange={(e) => setEvaluationPoints(prev => prev.map(p => p.id === ev.id ? { ...p, temuan: e.target.value } : p))}
+                      rows={2}
+                      className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-slate-300 p-1 resize-none"
+                    />
                   </div>
                 ))}
               </div>
@@ -803,12 +855,37 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                 {actionItems.map((act) => (
                   <div
                     key={act.id}
-                    className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-1 text-xs"
+                    className="p-3 bg-slate-950 rounded-xl border border-slate-800 space-y-2 text-xs relative"
                   >
-                    <p className="text-white font-medium">{act.aksi}</p>
-                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1">
-                      <span>PIC: {act.pic_usulan}</span>
-                      <span>Target: {act.target_waktu}</span>
+                    <button
+                      onClick={() => setActionItems(prev => prev.filter(a => a.id !== act.id))}
+                      className="absolute top-2 right-2 p-1 text-slate-500 hover:text-red-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <textarea
+                      value={act.aksi}
+                      onChange={(e) => setActionItems(prev => prev.map(a => a.id === act.id ? { ...a, aksi: e.target.value } : a))}
+                      rows={2}
+                      className="w-full pr-6 bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded text-white font-medium p-1 resize-none"
+                    />
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1 gap-2">
+                      <div className="flex items-center flex-1">
+                        <span className="shrink-0">PIC: </span>
+                        <input
+                          value={act.pic_usulan}
+                          onChange={(e) => setActionItems(prev => prev.map(a => a.id === act.id ? { ...a, pic_usulan: e.target.value } : a))}
+                          className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded px-1"
+                        />
+                      </div>
+                      <div className="flex items-center flex-1">
+                        <span className="shrink-0">Target: </span>
+                        <input
+                          value={act.target_waktu}
+                          onChange={(e) => setActionItems(prev => prev.map(a => a.id === act.id ? { ...a, target_waktu: e.target.value } : a))}
+                          className="w-full bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-amber-500/50 rounded px-1"
+                        />
+                      </div>
                     </div>
                   </div>
                 ))}

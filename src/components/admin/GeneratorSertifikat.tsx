@@ -179,6 +179,18 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     }
   };
 
+  const handleSavePositions = async () => {
+    if (selectedBatch && onUpdateBatch) {
+      const posStr = JSON.stringify(positions);
+      onUpdateBatch({
+        ...selectedBatch,
+        template_positions: posStr,
+      });
+      selectedBatch.template_positions = posStr;
+      alert('Konfigurasi posisi teks berhasil disimpan!');
+    }
+  };
+
   // 4. Position Controls State (X/Y percentages, font size, color)
   const [positions, setPositions] = useState<ElementPositions>({
     nama: { x: 50, y: 45, fontSize: 28, color: '#f59e0b', isBold: true },
@@ -666,6 +678,12 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     Reset Template
                   </button>
                 )}
+                <button
+                  onClick={handleSavePositions}
+                  className="px-3 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold cursor-pointer transition-all ml-auto"
+                >
+                  Simpan Konfigurasi Teks
+                </button>
               </div>
             </div>
 
