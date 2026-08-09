@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
-import { mockParticipants, mockClasses, mockBatches } from '../data/mockData';
-import { ParticipantItem } from '../types';
+import { ParticipantItem, ClassItem, BatchItem } from '../types';
 import { Phone, Key, ArrowRight, Shield, Sparkles, BookOpen, Clock, MapPin, CheckCircle2, ShieldAlert } from 'lucide-react';
 
 interface LoginPageProps {
   onLoginSuccess: (participant: ParticipantItem) => void;
   onOpenAdminMode?: () => void;
+  participants: ParticipantItem[];
+  classes?: ClassItem[];
+  batches?: BatchItem[];
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, participants, classes = [], batches = [] }) => {
   const [identifier, setIdentifier] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -27,7 +29,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
     setTimeout(() => {
       const cleanInput = identifier.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
 
-      const found = mockParticipants.find((p) => {
+      const found = participants.find((p) => {
         const cleanWa = p.nomor_wa ? p.nomor_wa.replace(/[^0-9]/g, '') : '';
         const cleanToken = p.token_pribadi.toLowerCase().replace(/[^a-z0-9]/g, '');
         return (
@@ -182,9 +184,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {mockParticipants.map((p) => {
-                const batch = mockBatches.find((b) => b.id === p.batch_id);
-                const cls = mockClasses.find((c) => c.id === batch?.class_id);
+              {participants.map((p) => {
+                const batch = batches.find((b) => b.id === p.batch_id);
+                const cls = classes.find((c) => c.id === batch?.class_id);
 
                 return (
                   <button
@@ -221,7 +223,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {mockClasses.map((cls) => (
+              {classes.map((cls) => (
                 <div key={cls.id} className="p-3 rounded-xl bg-slate-950/40 border border-slate-800">
                   <div className="font-bold text-amber-300">{cls.nama_kelas}</div>
                   <div className="text-slate-300 font-medium my-0.5">{cls.tagline}</div>

@@ -8,11 +8,7 @@ import {
   FinanceEventStatus,
   IncomePaymentMethod,
 } from '../../types';
-import {
-  mockFinanceEvents,
-  mockIncomeItems,
-  mockExpenseItems,
-} from '../../data/mockData';
+import { api } from '../../api';
 import { GeneratorLPJ } from './GeneratorLPJ';
 import {
   DollarSign,
@@ -103,33 +99,27 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   classes,
   batches,
 }) => {
-  // Persistence with LocalStorage
-  const [events, setEvents] = useState<FinanceEvent[]>(() => {
-    const saved = localStorage.getItem('sms_portal_finance_events');
-    return saved ? JSON.parse(saved) : mockFinanceEvents;
-  });
-
-  const [incomes, setIncomes] = useState<IncomeItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_income_items');
-    return saved ? JSON.parse(saved) : mockIncomeItems;
-  });
-
-  const [expenses, setExpenses] = useState<ExpenseItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_expense_items');
-    return saved ? JSON.parse(saved) : mockExpenseItems;
-  });
+    const [events, setEvents] = useState<FinanceEvent[]>([]);
+  const [incomes, setIncomes] = useState<IncomeItem[]>([]);
+  const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
 
   useEffect(() => {
-    localStorage.setItem('sms_portal_finance_events', JSON.stringify(events));
-  }, [events]);
-
-  useEffect(() => {
-    localStorage.setItem('sms_portal_income_items', JSON.stringify(incomes));
-  }, [incomes]);
-
-  useEffect(() => {
-    localStorage.setItem('sms_portal_expense_items', JSON.stringify(expenses));
-  }, [expenses]);
+    async function loadFinanceData() {
+      try {
+        const [evData, inData, exData] = await Promise.all([
+          api.get<FinanceEvent[]>('/api/finance_events'),
+          api.get<IncomeItem[]>('/api/income_items'),
+          api.get<ExpenseItem[]>('/api/expense_items')
+        ]);
+        setEvents(evData);
+        setIncomes(inData);
+        setExpenses(exData);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    loadFinanceData();
+  }, []);
 
   // Selected Active Event View (null = list of all events, eventId = detail view)
   const [activeEventId, setActiveEventId] = useState<string | null>(null);
@@ -191,16 +181,19 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
     setDriveModalUrl(currentLink || '');
   };
 
-  const handleSaveDriveLink = (e: React.FormEvent) => {
+  const handleSaveDriveLink = async (e: React.FormEvent) => {
     e.preventDefault();
     const { type, itemId } = driveModalState;
     const newLink = driveModalUrl.trim();
 
     if (type === 'income') {
+        await api.put(`/api/income_items/${itemId}`, { ...(incomes.find(i=>i.id===itemId)), link_bukti: '' });
+      await api.put(`/api/income_items/${itemId}`, { ...(incomes.find(i=>i.id===itemId)), link_bukti: newLink });
       setIncomes((prev) =>
         prev.map((i) => (i.id === itemId ? { ...i, link_bukti: newLink } : i))
       );
     } else {
+      await api.put(`/api/expense_items/${itemId}`, { ...(expenses.find(e=>e.id===itemId)), link_bukti: newLink });
       setExpenses((prev) =>
         prev.map((ex) => (ex.id === itemId ? { ...ex, link_bukti: newLink } : ex))
       );
@@ -209,13 +202,14 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
     setDriveModalState({ ...driveModalState, isOpen: false });
   };
 
-  const handleRemoveDriveLink = (type: 'income' | 'expense', itemId: string) => {
+  const handleRemoveDriveLink = async (type: 'income' | 'expense', itemId: string) => {
     if (confirm('Hapus link bukti nota/kwitansi ini?')) {
       if (type === 'income') {
         setIncomes((prev) =>
           prev.map((i) => (i.id === itemId ? { ...i, link_bukti: '' } : i))
         );
       } else {
+        await api.put(`/api/expense_items/${itemId}`, { ...(expenses.find(e=>e.id===itemId)), link_bukti: '' });
         setExpenses((prev) =>
           prev.map((ex) => (ex.id === itemId ? { ...ex, link_bukti: '' } : ex))
         );
@@ -310,7 +304,7 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Handler Create New Event
-  const handleCreateEvent = (e: React.FormEvent) => {
+  const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEventNama.trim()) return;
 
@@ -324,7 +318,7 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
       status: newEventStatus,
     };
 
-    setEvents((prev) => [newEv, ...prev]);
+    await api.post('/api/finance_events', newEv); setEvents((prev) => [newEv, ...prev]);
     setIsNewEventModalOpen(false);
 
     // Reset form
@@ -340,9 +334,10 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Handler Delete Event
-  const handleDeleteEvent = (eventId: string, e: React.MouseEvent) => {
+  const handleDeleteEvent = async (eventId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (confirm('Hapus acara keuangan ini dan seluruh catatan RAB-nya?')) {
+      await api.delete(`/api/finance_events/${eventId}`);
       setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
       setIncomes((prev) => prev.filter((inc) => inc.finance_event_id !== eventId));
       setExpenses((prev) => prev.filter((exp) => exp.finance_event_id !== eventId));
@@ -353,7 +348,7 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Handler Add Income Item
-  const handleAddIncomeItem = (e: React.FormEvent) => {
+  const handleAddIncomeItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeEventId || !newIncomeForm.nama.trim()) return;
 
@@ -374,7 +369,7 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
       link_bukti: newIncomeForm.link_bukti.trim(),
     };
 
-    setIncomes((prev) => [...prev, newItem]);
+    await api.post('/api/income_items', newItem); setIncomes((prev) => [...prev, newItem]);
     setIsAddingIncome(false);
     setNewIncomeForm({
       jenis: 'SMS',
@@ -388,7 +383,14 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Save Inline Edit Income
-  const handleSaveIncomeEdit = (id: string) => {
+  const handleSaveIncomeEdit = async (id: string) => {
+    const target = incomes.find(i => i.id === id);
+    if(target) {
+      const updatedQty = editIncomeForm.qty !== undefined ? Number(editIncomeForm.qty) : target.qty;
+      const updatedHarga = editIncomeForm.harga_satuan !== undefined ? Number(editIncomeForm.harga_satuan) : target.harga_satuan;
+      const updatedItem = { ...target, ...editIncomeForm, qty: updatedQty, harga_satuan: updatedHarga, jumlah: updatedQty * updatedHarga };
+      await api.put(`/api/income_items/${id}`, updatedItem);
+    }
     setIncomes((prev) =>
       prev.map((i) => {
         if (i.id === id) {
@@ -415,14 +417,15 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Delete Income Item
-  const handleDeleteIncomeItem = (id: string) => {
+  const handleDeleteIncomeItem = async (id: string) => {
     if (confirm('Hapus baris pemasukan ini?')) {
+      await api.delete(`/api/income_items/${id}`);
       setIncomes((prev) => prev.filter((i) => i.id !== id));
     }
   };
 
   // Handler Add Expense Item
-  const handleAddExpenseItem = (e: React.FormEvent) => {
+  const handleAddExpenseItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activeEventId || !newExpenseForm.nama_item.trim()) return;
 
@@ -442,7 +445,7 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
       link_bukti: newExpenseForm.link_bukti.trim(),
     };
 
-    setExpenses((prev) => [...prev, newItem]);
+    await api.post('/api/expense_items', newItem); setExpenses((prev) => [...prev, newItem]);
     setIsAddingExpense(false);
     setNewExpenseForm({
       kategori: 'Akomodasi',
@@ -455,7 +458,14 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Save Inline Edit Expense
-  const handleSaveExpenseEdit = (id: string) => {
+  const handleSaveExpenseEdit = async (id: string) => {
+    const target = expenses.find(e => e.id === id);
+    if(target) {
+      const updatedQty = editExpenseForm.qty !== undefined ? Number(editExpenseForm.qty) : target.qty;
+      const updatedHarga = editExpenseForm.harga_satuan !== undefined ? Number(editExpenseForm.harga_satuan) : target.harga_satuan;
+      const updatedItem = { ...target, ...editExpenseForm, qty: updatedQty, harga_satuan: updatedHarga, jumlah: updatedQty * updatedHarga };
+      await api.put(`/api/expense_items/${id}`, updatedItem);
+    }
     setExpenses((prev) =>
       prev.map((e) => {
         if (e.id === id) {
@@ -482,8 +492,9 @@ export const ModulKeuangan: React.FC<ModulKeuanganProps> = ({
   };
 
   // Delete Expense Item
-  const handleDeleteExpenseItem = (id: string) => {
+  const handleDeleteExpenseItem = async (id: string) => {
     if (confirm('Hapus baris pengeluaran ini?')) {
+      await api.delete(`/api/expense_items/${id}`);
       setExpenses((prev) => prev.filter((e) => e.id !== id));
     }
   };

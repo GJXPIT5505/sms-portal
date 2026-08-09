@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ParticipantItem, ClassItem, BatchItem, MaterialItem, FeedbackItem } from './types';
-import { mockParticipants, mockClasses, mockBatches, mockMaterials, mockFeedbacks } from './data/mockData';
+import { api } from './api';
 import { Header } from './components/Header';
 import { LoginPage } from './components/LoginPage';
 import { Dashboard } from './components/Dashboard';
@@ -9,28 +9,13 @@ import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminDashboard } from './components/admin/AdminDashboard';
 
 export default function App() {
-  // App Data Collections State (Loaded with mock initial data & synced to LocalStorage)
-  const [classes] = useState<ClassItem[]>(mockClasses);
-
-  const [batches, setBatches] = useState<BatchItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_batches');
-    return saved ? JSON.parse(saved) : mockBatches;
-  });
-
-  const [materials, setMaterials] = useState<MaterialItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_materials');
-    return saved ? JSON.parse(saved) : mockMaterials;
-  });
-
-  const [participants, setParticipants] = useState<ParticipantItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_participants');
-    return saved ? JSON.parse(saved) : mockParticipants;
-  });
-
-  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>(() => {
-    const saved = localStorage.getItem('sms_portal_feedbacks');
-    return saved ? JSON.parse(saved) : mockFeedbacks;
-  });
+  const [classes, setClasses] = useState<ClassItem[]>([]);
+  const [batches, setBatches] = useState<BatchItem[]>([]);
+  const [materials, setMaterials] = useState<MaterialItem[]>([]);
+  const [participants, setParticipants] = useState<ParticipantItem[]>([]);
+  const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
+  
+  const [isLoading, setIsLoading] = useState(true);
 
   // Participant Auth State
   const [currentParticipant, setCurrentParticipant] = useState<ParticipantItem | null>(() => {
@@ -66,23 +51,37 @@ export default function App() {
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState<boolean>(false);
   const [targetClassIdForUnlock, setTargetClassIdForUnlock] = useState<string | null>(null);
 
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [c, b, m, p, f] = await Promise.all([
+          api.get<ClassItem[]>('/api/classes'),
+          api.get<BatchItem[]>('/api/batches'),
+          api.get<MaterialItem[]>('/api/materials'),
+          api.get<ParticipantItem[]>('/api/participants'),
+          api.get<FeedbackItem[]>('/api/feedbacks'),
+        ]);
+        setClasses(c);
+        setBatches(b);
+        setMaterials(m);
+        
+        // Parse JSON for tokens
+        const parsedParticipants = p.map(x => ({
+          ...x, 
+          token_unlock_kelas_lain: typeof x.token_unlock_kelas_lain === 'string' ? JSON.parse(x.token_unlock_kelas_lain) : (x.token_unlock_kelas_lain || [])
+        }));
+        setParticipants(parsedParticipants);
+        setFeedbacks(f);
+      } catch (e) {
+        console.error("Failed to load data", e);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    loadData();
+  }, []);
+
   // Persistence Effects
-  useEffect(() => {
-    localStorage.setItem('sms_portal_batches', JSON.stringify(batches));
-  }, [batches]);
-
-  useEffect(() => {
-    localStorage.setItem('sms_portal_materials', JSON.stringify(materials));
-  }, [materials]);
-
-  useEffect(() => {
-    localStorage.setItem('sms_portal_participants', JSON.stringify(participants));
-  }, [participants]);
-
-  useEffect(() => {
-    localStorage.setItem('sms_portal_feedbacks', JSON.stringify(feedbacks));
-  }, [feedbacks]);
-
   useEffect(() => {
     localStorage.setItem('sms_portal_is_admin_mode', String(isAdminMode));
   }, [isAdminMode]);
@@ -123,66 +122,94 @@ export default function App() {
     setIsUnlockModalOpen(true);
   };
 
-  const handleUnlockClass = (classId: string) => {
-    if (!unlockedClasses.includes(classId)) {
+  const handleUnlockClass = async (classId: string) => {
+    if (!unlockedClasses.includes(classId) && currentParticipant) {
       const updated = [...unlockedClasses, classId];
-      setUnlockedClasses(updated);
+      
+      const updatedPart = {
+        ...currentParticipant,
+        token_unlock_kelas_lain: updated,
+      };
 
-      if (currentParticipant) {
-        const updatedPart = {
-          ...currentParticipant,
-          token_unlock_kelas_lain: updated,
-        };
+      try {
+        await api.put(`/api/participants/${currentParticipant.id}`, updatedPart);
+        setUnlockedClasses(updated);
         setCurrentParticipant(updatedPart);
+      } catch (e) {
+        console.error('Failed to update participant', e);
       }
     }
   };
 
   // Handlers for Admin Material Operations
-  const handleAddMaterial = (newMat: MaterialItem) => {
-    setMaterials((prev) => [newMat, ...prev]);
+  const handleAddMaterial = async (newMat: MaterialItem) => {
+    try {
+      await api.post('/api/materials', newMat);
+      setMaterials((prev) => [newMat, ...prev]);
+    } catch (e) { console.error(e); }
   };
 
-  const handleUpdateMaterial = (updatedMat: MaterialItem) => {
-    setMaterials((prev) => prev.map((m) => (m.id === updatedMat.id ? updatedMat : m)));
+  const handleUpdateMaterial = async (updatedMat: MaterialItem) => {
+    try {
+      await api.put(`/api/materials/${updatedMat.id}`, updatedMat);
+      setMaterials((prev) => prev.map((m) => (m.id === updatedMat.id ? updatedMat : m)));
+    } catch (e) { console.error(e); }
   };
 
-  const handleDeleteMaterial = (materialId: string) => {
-    setMaterials((prev) => prev.filter((m) => m.id !== materialId));
+  const handleDeleteMaterial = async (materialId: string) => {
+    try {
+      await api.delete(`/api/materials/${materialId}`);
+      setMaterials((prev) => prev.filter((m) => m.id !== materialId));
+    } catch (e) { console.error(e); }
   };
 
   // Handlers for Admin Batch Operations
-  const handleAddBatch = (newBatch: BatchItem) => {
-    setBatches((prev) => [newBatch, ...prev]);
+  const handleAddBatch = async (newBatch: BatchItem) => {
+    try {
+      await api.post('/api/batches', newBatch);
+      setBatches((prev) => [newBatch, ...prev]);
+    } catch (e) { console.error(e); }
   };
 
   // Handlers for Admin Participant Operations
-  const handleAddParticipant = (newP: ParticipantItem) => {
-    setParticipants((prev) => [newP, ...prev]);
+  const handleAddParticipant = async (newP: ParticipantItem) => {
+    try {
+      // make sure token is stringified if array
+      const pData = { ...newP, token_unlock_kelas_lain: JSON.stringify(newP.token_unlock_kelas_lain || []) };
+      await api.post('/api/participants', pData);
+      setParticipants((prev) => [newP, ...prev]);
+    } catch (e) { console.error(e); }
   };
 
-  const handleDeleteParticipant = (participantId: string) => {
-    setParticipants((prev) => prev.filter((p) => p.id !== participantId));
+  const handleDeleteParticipant = async (participantId: string) => {
+    try {
+      await api.delete(`/api/participants/${participantId}`);
+      setParticipants((prev) => prev.filter((p) => p.id !== participantId));
+    } catch (e) { console.error(e); }
   };
 
-  const handleUpdateParticipantCertificate = (
+  const handleUpdateParticipantCertificate = async (
     participantId: string,
     status: 'sudah' | 'belum',
     noCert?: string
   ) => {
-    setParticipants((prev) =>
-      prev.map((p) => {
-        if (p.id === participantId) {
-          return {
-            ...p,
-            status_sertifikat: status,
-            nomor_sertifikat: status === 'sudah' ? noCert || p.nomor_sertifikat || `CERT/SMS/2026/${Math.floor(1000 + Math.random() * 9000)}` : null,
-            url_sertifikat: status === 'sudah' ? 'https://example.com/sertifikat.pdf' : null,
-          };
-        }
-        return p;
-      })
-    );
+    const p = participants.find(x => x.id === participantId);
+    if (!p) return;
+
+    const updatedP = {
+      ...p,
+      status_sertifikat: status,
+      nomor_sertifikat: status === 'sudah' ? noCert || p.nomor_sertifikat || `CERT/SMS/2026/${Math.floor(1000 + Math.random() * 9000)}` : null,
+      url_sertifikat: status === 'sudah' ? 'https://example.com/sertifikat.pdf' : null,
+    };
+
+    try {
+      const pData = { ...updatedP, token_unlock_kelas_lain: JSON.stringify(updatedP.token_unlock_kelas_lain || []) };
+      await api.put(`/api/participants/${participantId}`, pData);
+      setParticipants((prev) =>
+        prev.map((x) => x.id === participantId ? updatedP : x)
+      );
+    } catch (e) { console.error(e); }
   };
 
   // Handlers for Admin Login / Toggle
@@ -195,6 +222,14 @@ export default function App() {
     setIsAdminLoggedIn(false);
     setIsAdminMode(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#12100E] font-sans text-slate-100 flex items-center justify-center">
+        <div className="text-[#C87A4B] text-xl animate-pulse">Loading SMS Portal Data...</div>
+      </div>
+    );
+  }
 
   const enrolledBatch = currentParticipant
     ? batches.find((b) => b.id === currentParticipant.batch_id)
@@ -261,6 +296,9 @@ export default function App() {
         <LoginPage
           onLoginSuccess={handleLoginSuccess}
           onOpenAdminMode={() => setIsAdminMode(true)}
+          participants={participants}
+          classes={classes}
+          batches={batches}
         />
       )}
 

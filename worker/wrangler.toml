@@ -1,0 +1,9 @@
+name = "sms-portal-api"
+main = "src/index.ts"
+compatibility_date = "2024-03-20"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sms_portal_db"
+database_id = "0daf394d-d9a7-40b5-a342-6f352d869fe6"
