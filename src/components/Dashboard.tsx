@@ -575,52 +575,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </button>
             </div>
           </form>
-
-          {/* List of Recent Feedbacks for Selected Class */}
-          <div className="pt-6 border-t border-slate-800 space-y-3">
-            <div className="flex items-center justify-between">
-              <h4 className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                <span>Daftar Masukan Terbaru Peserta:</span>
-              </h4>
-              <span className="text-[11px] text-amber-300 font-mono">
-                {feedbacks.length} Feedback Terdaftar
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {feedbacks.map((fb) => {
-                const fbClass = mockClasses.find((c) => c.id === fb.class_id);
-                return (
-                  <div key={fb.id} className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-amber-300">
-                          {fb.participant_id ? participant.nama : 'Peserta Anonim'}
-                        </span>
-                        {fbClass && (
-                          <span className="text-[10px] bg-slate-900 px-2 py-0.5 rounded text-slate-400 border border-slate-800">
-                            {fbClass.nama_kelas}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center text-amber-400">
-                        {Array.from({ length: fb.rating }).map((_, i) => (
-                          <Star key={i} className="w-3 h-3 fill-amber-400" />
-                        ))}
-                      </div>
-                    </div>
-                    {fb.pesan && (
-                      <p className="text-slate-300 italic bg-slate-900/60 p-2.5 rounded-lg border border-slate-800/60">
-                        "{fb.pesan}"
-                      </p>
-                    )}
-                    <div className="text-[10px] text-slate-500 text-right">{fb.tanggal}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
         </section>
       </div>
     )}
@@ -628,7 +582,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </main>
 
       {/* Floating Action Button (FAB) for Instant Feedback */}
-      <div className="fixed bottom-6 right-6 z-40">
+      <div className="fixed bottom-6 right-6 z-40 print:hidden">
         <button
           onClick={() => setIsFeedbackModalOpen(true)}
           className="group px-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-2xl shadow-2xl shadow-amber-500/40 border border-amber-300/50 transition-all transform hover:scale-105 active:scale-95 flex items-center gap-2.5 cursor-pointer"
