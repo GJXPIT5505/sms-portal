@@ -26,9 +26,9 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+    <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 print:p-0 print:border-none print:shadow-none print:bg-transparent">
       {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800 print:hidden">
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
@@ -175,7 +175,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
           </div>
 
           {/* Download CTA Bar */}
-          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs print:hidden">
             <div className="flex items-center gap-2 text-slate-300">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>Sertifikat resmi terverifikasi dan dapat digunakan sebagai bukti kelulusan pelatihan.</span>

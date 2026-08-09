@@ -140,9 +140,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20 relative">
+    <div className="min-h-screen bg-slate-950 text-slate-100 pb-20 relative print:bg-white print:text-black print:p-0 print:m-0">
       {/* Top Banner: Participant Greeting & Batch Info */}
-      <section className="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-b border-amber-500/20 py-8 px-4 sm:px-6 lg:px-8">
+      <section className="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border-b border-amber-500/20 py-8 px-4 sm:px-6 lg:px-8 print:hidden">
         <div className="max-w-7xl mx-auto">
           <div className="bg-slate-950/80 border border-amber-500/30 rounded-2xl p-6 shadow-2xl backdrop-blur-md">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -226,10 +226,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 print:max-w-none print:w-full print:px-0 print:py-0 print:space-y-0 print:block">
         
         {/* Navigation Tabs Bar */}
-        <div className="flex items-center gap-2 p-1.5 bg-slate-900 border border-amber-500/30 rounded-2xl overflow-x-auto no-scrollbar shadow-lg">
+        <div className="flex items-center gap-2 p-1.5 bg-slate-900 border border-amber-500/30 rounded-2xl overflow-x-auto no-scrollbar shadow-lg print:hidden">
           <button
             onClick={() => setActiveDashboardTab('materi')}
             className={`flex-1 min-w-[150px] px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${

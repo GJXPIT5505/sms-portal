@@ -275,7 +275,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#12100E] font-sans text-slate-100 selection:bg-[#C87A4B] selection:text-white">
+    <div className="min-h-screen bg-[#12100E] font-sans text-slate-100 selection:bg-[#C87A4B] selection:text-white print:bg-white print:text-black">
       
       {/* Show Top Header only when in Participant mode OR when in Admin login mode */}
       {(!isAdminMode || !isAdminLoggedIn) && (

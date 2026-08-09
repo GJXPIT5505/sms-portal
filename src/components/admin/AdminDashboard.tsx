@@ -129,7 +129,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col md:flex-row">
       
       {/* SIDEBAR NAVIGATION */}
-      <aside className="w-full md:w-64 bg-slate-900 border-b md:border-b-0 md:border-r border-amber-500/20 p-4 sm:p-6 flex flex-col justify-between shrink-0 shadow-2xl">
+      <aside className="w-full md:w-64 bg-slate-900 border-b md:border-b-0 md:border-r border-amber-500/20 p-4 sm:p-6 flex flex-col justify-between shrink-0 shadow-2xl print:hidden">
         <div className="space-y-6">
           
           {/* Admin Header Branding */}
@@ -213,7 +213,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </aside>
 
       {/* MAIN ADMIN CONTENT AREA */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+      <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto print:p-0 print:overflow-visible print:bg-white print:text-black">
         <div className="max-w-7xl mx-auto space-y-8">
           
           {/* PAGE 1: RINGKASAN (OVERVIEW) */}

@@ -20,7 +20,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenAdminMode,
 }) => {
   return (
-    <header className="bg-[#181513] border-b border-[#C87A4B]/30 text-white sticky top-0 z-40 shadow-xl">
+    <header className="bg-[#181513] border-b border-[#C87A4B]/30 text-white sticky top-0 z-40 shadow-xl print:hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo & Title */}

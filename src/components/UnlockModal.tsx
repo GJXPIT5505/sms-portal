@@ -202,11 +202,11 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
               type="text"
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
-              placeholder={`Contoh Token: UNLOCK-${currentClass.id.replace('sms-', '').toUpperCase()} atau SMS-XXXX-XXXX`}
+              placeholder="Contoh Token: SMS-XXXX-XXXX"
               className="w-full px-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:outline-none focus:border-amber-400 uppercase font-mono placeholder-slate-600"
             />
             <p className="text-[10px] text-slate-500 mt-1">
-              *Masukkan kode token unlock promo atau token peserta yang sudah terdaftar di kelas ini.
+              *Masukkan kode token peserta yang telah diberikan oleh admin untuk kelas ini.
             </p>
           </div>
 
@@ -218,41 +218,6 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
             <span>Proses Unlock Kelas {currentClass.nama_kelas}</span>
           </button>
         </form>
-
-        {/* Demo Token Suggestions */}
-        <div className="mt-5 p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-          <div className="text-[11px] font-bold text-amber-300 mb-2 flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Uji Coba Cepat (Klik Token Promo Di Bawah):</span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {Object.entries(UNLOCK_TOKENS_MAPPING).map(([code, info]) => {
-              const isUnlocked = unlockedClasses.includes(info.class_id);
-              return (
-                <button
-                  key={code}
-                  disabled={isUnlocked}
-                  type="button"
-                  onClick={() => {
-                    setSelectedClassId(info.class_id);
-                    setTokenInput(code);
-                  }}
-                  className={`text-left p-2 rounded-lg border text-[11px] transition-all cursor-pointer ${
-                    isUnlocked
-                      ? 'bg-slate-900 border-slate-800 text-slate-500 cursor-not-allowed'
-                      : 'bg-slate-900 border-slate-800 hover:border-amber-500/40 text-slate-200'
-                  }`}
-                >
-                  <div className="font-mono text-amber-400 font-bold">{code}</div>
-                  <div className="text-[10px] text-slate-400">
-                    {info.class_nama} {isUnlocked && '(Sudah Terbuka)'}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* WhatsApp Promotion CTA */}
         <div className="mt-6 pt-5 border-t border-slate-800/80 bg-gradient-to-r from-amber-500/10 via-slate-900 to-amber-500/5 p-4 rounded-xl border border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
