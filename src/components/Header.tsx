@@ -44,20 +44,9 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right Action Bar */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Admin Toggle Button */}
-            {!isAdminMode && (
-              <button
-                onClick={onOpenAdminMode}
-                className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#C87A4B]/20 hover:bg-[#C87A4B]/30 text-[#D88A58] border border-[#C87A4B]/40 transition-all cursor-pointer shadow-sm"
-                title="Akses Dashboard Admin / Tim SMS"
-              >
-                <Shield className="w-3.5 h-3.5 text-[#D88A58]" />
-                <span className="hidden sm:inline">Portal Admin</span>
-              </button>
-            )}
-
+            {/* Admin Toggle Button (Hidden per user request) */}
             {/* Logged in Participant Info or Actions */}
-            {participant ? (
+            {participant && (
               <div className="flex items-center gap-2 sm:gap-3">
                 <div className="hidden md:flex flex-col items-end text-right">
                   <div className="flex items-center gap-1.5 font-medium text-xs text-slate-200">
@@ -85,13 +74,6 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="hidden sm:inline">Keluar</span>
                 </button>
               </div>
-            ) : (
-              !isAdminMode && (
-                <div className="hidden sm:flex items-center gap-1.5 text-xs text-[#A3B29F] font-medium bg-[#8A9A86]/20 px-3 py-1.5 rounded-full border border-[#8A9A86]/30">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#A3B29F]" />
-                  <span>Peserta & Admin</span>
-                </div>
-              )
             )}
           </div>
         </div>

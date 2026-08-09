@@ -227,7 +227,8 @@ export default function App() {
   const handleUpdateParticipantCertificate = async (
     participantId: string,
     status: 'sudah' | 'belum',
-    noCert?: string
+    noCert?: string,
+    urlCert?: string
   ) => {
     const p = participants.find(x => x.id === participantId);
     if (!p) return;
@@ -236,7 +237,7 @@ export default function App() {
       ...p,
       status_sertifikat: status,
       nomor_sertifikat: status === 'sudah' ? noCert || p.nomor_sertifikat || `CERT/SMS/2026/${Math.floor(1000 + Math.random() * 9000)}` : null,
-      url_sertifikat: status === 'sudah' ? 'https://example.com/sertifikat.pdf' : null,
+      url_sertifikat: status === 'sudah' ? urlCert || p.url_sertifikat || 'https://example.com/sertifikat.pdf' : null,
     };
 
     try {
@@ -245,6 +246,13 @@ export default function App() {
       setParticipants((prev) =>
         prev.map((x) => x.id === participantId ? updatedP : x)
       );
+    } catch (e) { console.error(e); }
+  };
+
+  const handleAddFeedback = async (newFb: FeedbackItem) => {
+    try {
+      await api.post('/api/feedbacks', newFb);
+      setFeedbacks((prev) => [newFb, ...prev]);
     } catch (e) { console.error(e); }
   };
 
@@ -331,6 +339,7 @@ export default function App() {
           batches={batches}
           materials={materials}
           feedbacks={feedbacks}
+          onAddFeedback={handleAddFeedback}
         />
       ) : (
         /* PARTICIPANT LOGIN PAGE */

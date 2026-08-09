@@ -73,13 +73,35 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
       {isAvailable ? (
         <div className="space-y-6">
           {/* Certificate Canvas Card */}
-          <div className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 border-4 border-double border-amber-500/40 rounded-2xl p-8 sm:p-12 shadow-2xl overflow-hidden print:border-slate-900 print:bg-white print:text-black">
-            {/* Background Elegant Watermark Ornaments */}
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+          <div 
+            className={`relative border-4 border-double border-amber-500/40 rounded-2xl overflow-hidden print:border-slate-900 ${
+              enrolledBatch?.url_template_sertifikat 
+                ? 'shadow-2xl print:bg-transparent print:text-black'
+                : 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white print:text-black'
+            }`}
+          >
+            {/* Background Elegant Watermark Ornaments (only for default template) */}
+            {!enrolledBatch?.url_template_sertifikat && (
+              <>
+                <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
+              </>
+            )}
+
+            {enrolledBatch?.url_template_sertifikat && (
+              <img 
+                src={enrolledBatch.url_template_sertifikat} 
+                alt="Template Sertifikat" 
+                className="absolute inset-0 w-full h-full object-cover pointer-events-none" 
+              />
+            )}
 
             {/* Inner Gold Frame Border */}
-            <div className="border border-amber-500/30 p-6 sm:p-10 rounded-xl relative space-y-8 text-center bg-slate-950/60 backdrop-blur-sm">
+            <div className={`relative border border-amber-500/30 rounded-xl space-y-8 text-center ${
+              enrolledBatch?.url_template_sertifikat
+                ? 'p-6 sm:p-10 m-8 sm:m-12 bg-slate-950/70 backdrop-blur-md shadow-2xl'
+                : 'p-6 sm:p-10 bg-slate-950/60 backdrop-blur-sm'
+            }`}>
               
               {/* Kop & Logo Header */}
               <div className="space-y-3 border-b border-[#C87A4B]/30 pb-6">
