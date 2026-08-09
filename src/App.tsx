@@ -141,6 +141,28 @@ export default function App() {
     }
   };
 
+  // Handlers for Admin Class Operations
+  const handleAddClass = async (newClass: ClassItem) => {
+    try {
+      await api.post('/api/classes', newClass);
+      setClasses((prev) => [newClass, ...prev]);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleUpdateClass = async (updatedClass: ClassItem) => {
+    try {
+      await api.put(`/api/classes/${updatedClass.id}`, updatedClass);
+      setClasses((prev) => prev.map((c) => (c.id === updatedClass.id ? updatedClass : c)));
+    } catch (e) { console.error(e); }
+  };
+
+  const handleDeleteClass = async (classId: string) => {
+    try {
+      await api.delete(`/api/classes/${classId}`);
+      setClasses((prev) => prev.filter((c) => c.id !== classId));
+    } catch (e) { console.error(e); }
+  };
+
   // Handlers for Admin Material Operations
   const handleAddMaterial = async (newMat: MaterialItem) => {
     try {
@@ -168,6 +190,20 @@ export default function App() {
     try {
       await api.post('/api/batches', newBatch);
       setBatches((prev) => [newBatch, ...prev]);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleUpdateBatch = async (updatedBatch: BatchItem) => {
+    try {
+      await api.put(`/api/batches/${updatedBatch.id}`, updatedBatch);
+      setBatches((prev) => prev.map((b) => (b.id === updatedBatch.id ? updatedBatch : b)));
+    } catch (e) { console.error(e); }
+  };
+
+  const handleDeleteBatch = async (batchId: string) => {
+    try {
+      await api.delete(`/api/batches/${batchId}`);
+      setBatches((prev) => prev.filter((b) => b.id !== batchId));
     } catch (e) { console.error(e); }
   };
 
@@ -263,10 +299,15 @@ export default function App() {
             batches={batches}
             participants={participants}
             feedbacks={feedbacks}
+            onAddClass={handleAddClass}
+            onUpdateClass={handleUpdateClass}
+            onDeleteClass={handleDeleteClass}
             onAddMaterial={handleAddMaterial}
             onUpdateMaterial={handleUpdateMaterial}
             onDeleteMaterial={handleDeleteMaterial}
             onAddBatch={handleAddBatch}
+            onUpdateBatch={handleUpdateBatch}
+            onDeleteBatch={handleDeleteBatch}
             onAddParticipant={handleAddParticipant}
             onDeleteParticipant={handleDeleteParticipant}
             onUpdateParticipantCertificate={handleUpdateParticipantCertificate}

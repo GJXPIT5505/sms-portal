@@ -21,13 +21,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
     setIsLoading(true);
 
     setTimeout(() => {
-      // Mock Hardcoded Admin Login
-      if (username.trim() === 'admin' && password === 'admin123') {
+      // Hardcoded Admin Login
+      if (username.trim() === 'smsidn' && password === 'smsidnmantab123') {
         setIsLoading(false);
         onLoginSuccess();
       } else {
         setIsLoading(false);
-        setErrorMsg('Username atau password admin salah! (Gunakan: admin / admin123)');
+        setErrorMsg('Username atau password admin salah!');
       }
     }, 400);
   };
@@ -69,16 +69,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
           </div>
         </div>
 
-        {/* Demo Credentials Hint Box */}
-        <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-1">
-          <div className="font-bold text-amber-300 flex items-center gap-1.5">
-            <KeyRound className="w-3.5 h-3.5" />
-            <span>Kredensial Demo Admin:</span>
-          </div>
-          <div className="font-mono text-[11px] text-slate-400">
-            Username: <strong className="text-amber-400">admin</strong> &bull; Password: <strong className="text-amber-400">admin123</strong>
-          </div>
-        </div>
+        {/* Removed Demo Credentials Hint Box */}
 
         {/* Error Alert */}
         {errorMsg && (
@@ -103,7 +94,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
                 required
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Masukkan username (admin)"
+                placeholder="Masukkan username admin"
                 className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-all font-mono"
               />
             </div>
@@ -122,7 +113,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Masukkan password (admin123)"
+                placeholder="Masukkan password admin"
                 className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-all font-mono"
               />
             </div>

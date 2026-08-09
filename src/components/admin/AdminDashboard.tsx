@@ -39,10 +39,15 @@ interface AdminDashboardProps {
   batches: BatchItem[];
   participants: ParticipantItem[];
   feedbacks: FeedbackItem[];
+  onAddClass?: (newClass: ClassItem) => void;
+  onUpdateClass?: (updatedClass: ClassItem) => void;
+  onDeleteClass?: (id: string) => void;
   onAddMaterial: (newMat: MaterialItem) => void;
   onUpdateMaterial: (updatedMat: MaterialItem) => void;
   onDeleteMaterial: (id: string) => void;
   onAddBatch: (newBatch: BatchItem) => void;
+  onUpdateBatch?: (updatedBatch: BatchItem) => void;
+  onDeleteBatch?: (id: string) => void;
   onAddParticipant: (newP: ParticipantItem) => void;
   onDeleteParticipant: (id: string) => void;
   onUpdateParticipantCertificate: (id: string, status: 'sudah' | 'belum', noCert?: string) => void;
@@ -56,10 +61,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   batches,
   participants,
   feedbacks,
+  onAddClass,
+  onUpdateClass,
+  onDeleteClass,
   onAddMaterial,
   onUpdateMaterial,
   onDeleteMaterial,
   onAddBatch,
+  onUpdateBatch,
+  onDeleteBatch,
   onAddParticipant,
   onDeleteParticipant,
   onUpdateParticipantCertificate,
@@ -346,11 +356,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* PAGE 2: KELOLA KELAS & MATERI */}
           {activeMenu === 'classes_materials' && (
-            <div className="animate-fade-in">
+            <div className="animate-fade-in-up">
               <KelolaKelasMateri
                 classes={classes}
                 materials={materials}
                 batches={batches}
+                onAddClass={onAddClass}
+                onUpdateClass={onUpdateClass}
+                onDeleteClass={onDeleteClass}
                 onAddMaterial={onAddMaterial}
                 onUpdateMaterial={onUpdateMaterial}
                 onDeleteMaterial={onDeleteMaterial}
@@ -360,12 +373,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           {/* PAGE 3: KELOLA PESERTA & BATCH */}
           {activeMenu === 'participants_batches' && (
-            <div className="animate-fade-in">
+            <div className="animate-fade-in-up">
               <KelolaPesertaBatch
                 classes={classes}
                 batches={batches}
                 participants={participants}
                 onAddBatch={onAddBatch}
+                onUpdateBatch={onUpdateBatch}
+                onDeleteBatch={onDeleteBatch}
                 onAddParticipant={onAddParticipant}
                 onDeleteParticipant={onDeleteParticipant}
               />

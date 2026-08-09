@@ -322,15 +322,52 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
 
   // Simulated Export Triggers
   const handleSimulatedExportPDF = () => {
-    alert(
-      'Fitur export PDF akan aktif setelah tersambung ke backend generator dokumen.\n\nCatatan: Laporan ini telah terformat rapi dan siap dicetak/dirender.'
-    );
+    setActiveTab('preview');
+    setTimeout(() => {
+      window.print();
+    }, 500);
   };
 
   const handleSimulatedExportWord = () => {
-    alert(
-      'Fitur export Word (.docx) akan aktif setelah tersambung ke backend generator dokumen.'
-    );
+    const htmlContent = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head><meta charset='utf-8'><title>Export HTML To Doc</title></head><body>
+      <h1>Laporan Pertanggungjawaban (LPJ): ${event.nama_acara}</h1>
+      <h2>1. Informasi Umum</h2>
+      <p>Penyelenggara: ${penyelenggara}</p>
+      <p>Penyusun Laporan: ${penyusun}</p>
+      <p>Lokasi: ${lokasi}</p>
+      <p>Tanggal: ${event.tanggal_mulai} - ${event.tanggal_selesai}</p>
+      
+      <h2>2. Latar Belakang</h2>
+      <p>${latarBelakang}</p>
+      
+      <h2>3. Tujuan Kegiatan</h2>
+      <ul>
+        ${tujuanList.map(t => `<li>${t}</li>`).join('')}
+      </ul>
+      
+      <h2>4. Sasaran Peserta</h2>
+      <p>${sasaranPeserta}</p>
+      
+      <h2>5. Ringkasan Keuangan</h2>
+      <p>Total Pemasukan: ${formatRupiah(totalIncome)}</p>
+      <p>Total Pengeluaran: ${formatRupiah(totalExpense)}</p>
+      <p>Laba Bersih: ${formatRupiah(netProfit)}</p>
+      </body></html>
+    `;
+    
+    const blob = new Blob(['\ufeff', htmlContent], {
+      type: 'application/msword'
+    });
+    
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `LPJ_${event.nama_acara.replace(/\s+/g, '_')}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   // Save changes to event object

@@ -26,6 +26,8 @@ interface KelolaPesertaBatchProps {
   batches: BatchItem[];
   participants: ParticipantItem[];
   onAddBatch: (newBatch: BatchItem) => void;
+  onUpdateBatch?: (updatedBatch: BatchItem) => void;
+  onDeleteBatch?: (id: string) => void;
   onAddParticipant: (newParticipant: ParticipantItem) => void;
   onDeleteParticipant: (participantId: string) => void;
 }
@@ -35,6 +37,8 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
   batches,
   participants,
   onAddBatch,
+  onUpdateBatch,
+  onDeleteBatch,
   onAddParticipant,
   onDeleteParticipant,
 }) => {
@@ -44,14 +48,17 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedBatchFilter, setSelectedBatchFilter] = useState<string>('');
 
-  // Add Batch Modal State
+  // Modal states for Add/Edit Batch
   const [isAddBatchOpen, setIsAddBatchOpen] = useState<boolean>(false);
+  const [editingBatchId, setEditingBatchId] = useState<string | null>(null);
+
+  // Form Fields Batch
+  const [classIdBatch, setClassIdBatch] = useState<string>(classes[0]?.id || '');
   const [namaBatch, setNamaBatch] = useState<string>('');
-  const [classIdBatch, setClassIdBatch] = useState<string>(classes[0]?.id || 'sms-manajemen');
-  const [tanggalMulai, setTanggalMulai] = useState<string>('');
-  const [tanggalSelesai, setTanggalSelesai] = useState<string>('');
-  const [lokasi, setLokasi] = useState<string>('IDN Slipi Jakarta');
-  const [statusBatch, setStatusBatch] = useState<BatchItem['status']>('akan_datang');
+  const [tglMulai, setTglMulai] = useState<string>('');
+  const [tglSelesai, setTglSelesai] = useState<string>('');
+  const [lokasi, setLokasi] = useState<string>('');
+  const [statusBatch, setStatusBatch] = useState<'berlangsung' | 'akan_datang' | 'selesai'>('akan_datang');
 
   // Add Participant Modal State
   const [isAddParticipantOpen, setIsAddParticipantOpen] = useState<boolean>(false);
@@ -59,10 +66,11 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
   const [asalYayasan, setAsalYayasan] = useState<string>('');
   const [nomorWa, setNomorWa] = useState<string>('');
   const [batchIdPeserta, setBatchIdPeserta] = useState<string>(batches[0]?.id || '');
-  const [statusSertifikat, setStatusSertifikat] = useState<'sudah' | 'belum'>('belum');
+  const [statusSertifikat, setStatusSertifikat] = useState<'belum' | 'sudah'>('belum');
 
-  // Import Modal State (Placeholder)
+  // Import Modal State
   const [isImportModalOpen, setIsImportModalOpen] = useState<boolean>(false);
+  const [importFile, setImportFile] = useState<File | null>(null);
 
   // Helper to generate random SMS Token format (SMS-XXXX-XXXX)
   const generateRandomToken = () => {
@@ -78,22 +86,56 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
     return `SMS-${code1}-${code2}`;
   };
 
+  const handleOpenAddBatch = () => {
+    setEditingBatchId(null);
+    setNamaBatch('');
+    setTglMulai('');
+    setTglSelesai('');
+    setLokasi('');
+    setStatusBatch('akan_datang');
+    setIsAddBatchOpen(true);
+  };
+
+  const handleOpenEditBatch = (b: BatchItem) => {
+    setEditingBatchId(b.id);
+    setClassIdBatch(b.class_id);
+    setNamaBatch(b.nama_batch);
+    setTglMulai(b.tanggal_mulai);
+    setTglSelesai(b.tanggal_selesai);
+    setLokasi(b.lokasi);
+    setStatusBatch(b.status);
+    setIsAddBatchOpen(true);
+  };
+
   const handleCreateBatch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!namaBatch.trim()) return;
+    if (!namaBatch.trim() || !classIdBatch) return;
 
-    const newB: BatchItem = {
-      id: `batch-${Date.now()}`,
-      class_id: classIdBatch,
-      nama_batch: namaBatch.trim(),
-      tanggal_mulai: tanggalMulai || '2026-09-01',
-      tanggal_selesai: tanggalSelesai || '2026-09-04',
-      lokasi: lokasi.trim(),
-      status: statusBatch,
-    };
+    if (editingBatchId) {
+      if (onUpdateBatch) {
+        onUpdateBatch({
+          id: editingBatchId,
+          class_id: classIdBatch,
+          nama_batch: namaBatch.trim(),
+          tanggal_mulai: tglMulai,
+          tanggal_selesai: tglSelesai,
+          lokasi: lokasi.trim(),
+          status: statusBatch,
+        });
+      }
+    } else {
+      const newBatch: BatchItem = {
+        id: `batch-${Date.now()}`,
+        class_id: classIdBatch,
+        nama_batch: namaBatch.trim(),
+        tanggal_mulai: tglMulai,
+        tanggal_selesai: tglSelesai,
+        lokasi: lokasi.trim(),
+        status: statusBatch,
+      };
+      onAddBatch(newBatch);
+    }
 
-    onAddBatch(newB);
-    setNamaBatch('');
     setIsAddBatchOpen(false);
   };
 
@@ -122,6 +164,56 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
     setAsalYayasan('');
     setNomorWa('');
     setIsAddParticipantOpen(false);
+  };
+
+  const handleImportCSV = async () => {
+    if (!importFile) return;
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const text = e.target?.result as string;
+      if (!text) return;
+
+      const lines = text.split('\n').filter(line => line.trim() !== '');
+      if (lines.length <= 1) {
+        alert('File CSV kosong atau hanya berisi header.');
+        return;
+      }
+
+      // Skip header row
+      let successCount = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+        
+        // Asumsi format: nama_peserta,asal_yayasan,nomor_wa,batch_id
+        const columns = line.split(',');
+        if (columns.length >= 4) {
+          const [nama, asal, wa, batch] = columns.map(c => c.replace(/^["']|["']$/g, '').trim());
+          const newToken = generateRandomToken();
+
+          const newP: ParticipantItem = {
+            id: `part-${Date.now()}-${i}`,
+            nama: nama,
+            no_wa: wa,
+            nomor_wa: wa,
+            asal_yayasan_sekolah: asal,
+            batch_id: batch,
+            token_pribadi: newToken,
+            token_unlock_kelas_lain: [],
+            status_sertifikat: 'belum',
+            url_sertifikat: null,
+            nomor_sertifikat: null,
+          };
+          onAddParticipant(newP);
+          successCount++;
+        }
+      }
+      alert(`Berhasil mengimpor ${successCount} peserta!`);
+      setIsImportModalOpen(false);
+      setImportFile(null);
+    };
+    reader.readAsText(importFile);
   };
 
   // Filtered Participants
@@ -339,7 +431,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
             </div>
 
             <button
-              onClick={() => setIsAddBatchOpen(true)}
+              onClick={handleOpenAddBatch}
               className="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-lg shadow-amber-500/20 cursor-pointer flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
@@ -393,6 +485,25 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
                       <Users className="w-4 h-4 text-amber-400 shrink-0" />
                       <span>Terdaftar: <strong className="text-white font-mono">{participantCount} Peserta</strong></span>
                     </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-3 border-t border-slate-900 mt-4">
+                    <button 
+                      onClick={() => handleOpenEditBatch(b)}
+                      className="flex-1 py-1.5 text-[10px] text-amber-400 font-bold bg-amber-500/10 hover:bg-amber-500/20 rounded cursor-pointer transition-colors border border-amber-500/20"
+                    >
+                      Edit Batch
+                    </button>
+                    <button 
+                      onClick={() => {
+                        if (confirm(`Yakin ingin menghapus ${b.nama_batch}? Peserta yang terdaftar di batch ini juga akan kehilangan akses.`)) {
+                          if (onDeleteBatch) onDeleteBatch(b.id);
+                        }
+                      }}
+                      className="flex-1 py-1.5 text-[10px] text-red-400 font-bold bg-red-500/10 hover:bg-red-500/20 rounded cursor-pointer transition-colors border border-red-500/20"
+                    >
+                      Hapus
+                    </button>
                   </div>
                 </div>
               );
@@ -517,7 +628,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-black text-white flex items-center gap-2">
                 <Plus className="w-5 h-5 text-amber-400" />
-                <span>Buka Batch Pelatihan Baru</span>
+                <span>{editingBatchId ? 'Edit Batch Pelatihan' : 'Buka Batch Pelatihan Baru'}</span>
               </h3>
               <button
                 onClick={() => setIsAddBatchOpen(false)}
@@ -560,8 +671,8 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
                   <label className="block text-slate-300 font-semibold mb-1">Tanggal Mulai</label>
                   <input
                     type="date"
-                    value={tanggalMulai}
-                    onChange={(e) => setTanggalMulai(e.target.value)}
+                    value={tglMulai}
+                    onChange={(e) => setTglMulai(e.target.value)}
                     className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"
                   />
                 </div>
@@ -570,8 +681,8 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
                   <label className="block text-slate-300 font-semibold mb-1">Tanggal Selesai</label>
                   <input
                     type="date"
-                    value={tanggalSelesai}
-                    onChange={(e) => setTanggalSelesai(e.target.value)}
+                    value={tglSelesai}
+                    onChange={(e) => setTglSelesai(e.target.value)}
                     className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"
                   />
                 </div>
@@ -629,24 +740,48 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
               <FileSpreadsheet className="w-7 h-7" />
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-lg font-bold text-white">Import Data Peserta dari Excel / CSV</h3>
-              <p className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
-                Fitur import dari Excel/CSV akan tersambung ke backend pada versi mendatang.
-              </p>
-            </div>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-white">Import Data Peserta</h3>
+                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
+                  Upload file CSV dengan format yang ditentukan untuk menambahkan banyak peserta sekaligus.
+                </p>
+              </div>
 
-            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 text-left space-y-1">
-              <div className="font-bold text-amber-300">Skema kolom file Excel yang disiapkan:</div>
-              <div>- nama_peserta, asal_yayasan, nomor_wa, batch_id</div>
-            </div>
+              <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 text-left space-y-1">
+                <div className="font-bold text-amber-300">Skema kolom file CSV:</div>
+                <div>nama_peserta, asal_yayasan, nomor_wa, batch_id</div>
+              </div>
 
-            <button
-              onClick={() => setIsImportModalOpen(false)}
-              className="w-full py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all cursor-pointer shadow-md"
-            >
-              Tutup Modal
-            </button>
+              <div>
+                <input
+                  type="file"
+                  accept=".csv"
+                  onChange={(e) => setImportFile(e.target.files?.[0] || null)}
+                  className="w-full text-xs text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => setIsImportModalOpen(false)}
+                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  onClick={handleImportCSV}
+                  disabled={!importFile}
+                  className={`flex-1 py-2.5 font-bold rounded-xl text-xs transition-all shadow-md ${
+                    importFile 
+                      ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer' 
+                      : 'bg-emerald-500/50 text-slate-900 cursor-not-allowed'
+                  }`}
+                >
+                  Proses Import
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

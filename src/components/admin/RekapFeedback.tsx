@@ -113,7 +113,38 @@ export const RekapFeedback: React.FC<RekapFeedbackProps> = ({
 
   // 4. Export CSV Handler (Requirement 4)
   const handleExportCSV = () => {
-    alert('Fitur export akan aktif setelah tersambung backend');
+    if (sortedFeedbacks.length === 0) {
+      alert('Tidak ada data feedback untuk di-export.');
+      return;
+    }
+
+    const headers = ['ID', 'Tanggal', 'Kelas', 'Batch', 'Peserta', 'Yayasan', 'Rating', 'Pesan'];
+    const rows = sortedFeedbacks.map((fb) => {
+      const cls = classes.find((c) => c.id === fb.class_id)?.nama_kelas || '-';
+      const btc = batches.find((b) => b.id === fb.batch_id)?.nama_batch || '-';
+      const prt = participants.find((p) => p.id === fb.participant_id);
+      
+      return [
+        fb.id,
+        fb.tanggal,
+        `"${cls}"`,
+        `"${btc}"`,
+        `"${prt?.nama || 'Anonim'}"`,
+        `"${prt?.asal_yayasan_sekolah || '-'}"`,
+        fb.rating.toString(),
+        `"${fb.pesan.replace(/"/g, '""')}"`
+      ].join(',');
+    });
+
+    const csvContent = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `rekap_feedback_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (

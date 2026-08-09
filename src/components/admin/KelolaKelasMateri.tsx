@@ -25,6 +25,9 @@ interface KelolaKelasMateriProps {
   classes: ClassItem[];
   materials: MaterialItem[];
   batches: BatchItem[];
+  onAddClass?: (newClass: ClassItem) => void;
+  onUpdateClass?: (updatedClass: ClassItem) => void;
+  onDeleteClass?: (id: string) => void;
   onAddMaterial: (newMat: MaterialItem) => void;
   onUpdateMaterial: (updatedMat: MaterialItem) => void;
   onDeleteMaterial: (materialId: string) => void;
@@ -34,6 +37,9 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
   classes,
   materials,
   batches,
+  onAddClass,
+  onUpdateClass,
+  onDeleteClass,
   onAddMaterial,
   onUpdateMaterial,
   onDeleteMaterial,
@@ -56,6 +62,14 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
   const [batchIdTarget, setBatchIdTarget] = useState<string | null>(null);
   const [fileToUpload, setFileToUpload] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState<boolean>(false);
+
+  // Form Modal for Class
+  const [isClassFormOpen, setIsClassFormOpen] = useState<boolean>(false);
+  const [editingClassId, setEditingClassId] = useState<string | null>(null);
+  const [classNama, setClassNama] = useState<string>('');
+  const [classTagline, setClassTagline] = useState<string>('');
+  const [classDeskripsi, setClassDeskripsi] = useState<string>('');
+  const [classTrainer, setClassTrainer] = useState<string>('');
 
   const selectedClass = classes.find((c) => c.id === selectedClassId) || classes[0];
 
@@ -156,6 +170,67 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
     }
   };
 
+  const resetClassForm = () => {
+    setEditingClassId(null);
+    setClassNama('');
+    setClassTagline('');
+    setClassDeskripsi('');
+    setClassTrainer('');
+    setIsClassFormOpen(false);
+  };
+
+  const handleOpenAddClassForm = () => {
+    resetClassForm();
+    setIsClassFormOpen(true);
+  };
+
+  const handleOpenEditClassForm = () => {
+    setEditingClassId(selectedClass.id);
+    setClassNama(selectedClass.nama_kelas);
+    setClassTagline(selectedClass.tagline);
+    setClassDeskripsi(selectedClass.deskripsi);
+    setClassTrainer(selectedClass.trainer_utama);
+    setIsClassFormOpen(true);
+  };
+
+  const handleClassSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!classNama.trim()) return;
+
+    if (editingClassId) {
+      if (onUpdateClass) {
+        onUpdateClass({
+          ...selectedClass,
+          nama_kelas: classNama,
+          tagline: classTagline,
+          deskripsi: classDeskripsi,
+          trainer_utama: classTrainer,
+        });
+      }
+    } else {
+      if (onAddClass) {
+        const id = classNama.toLowerCase().replace(/\s+/g, '-');
+        onAddClass({
+          id,
+          nama_kelas: classNama,
+          tagline: classTagline,
+          deskripsi: classDeskripsi,
+          trainer_utama: classTrainer,
+        });
+        setSelectedClassId(id);
+      }
+    }
+    resetClassForm();
+  };
+
+  const handleDeleteClassClick = () => {
+    if (confirm(`Yakin ingin menghapus kelas ${selectedClass.nama_kelas}? Semua batch dan materi terkait tidak bisa diakses lagi.`)) {
+      if (onDeleteClass) onDeleteClass(selectedClass.id);
+      const remaining = classes.filter(c => c.id !== selectedClass.id);
+      if (remaining.length > 0) setSelectedClassId(remaining[0].id);
+    }
+  };
+
   const getTipeIcon = (type: MaterialItem['tipe']) => {
     switch (type) {
       case 'pdf':
@@ -183,7 +258,18 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
           </p>
         </div>
 
-        {/* 4 SMS Classes Cards / Selector */}
+        <div className="flex justify-between items-center">
+          <div className="text-sm font-bold text-slate-300">Daftar Program Kelas</div>
+          <button
+            onClick={handleOpenAddClassForm}
+            className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold rounded-lg text-xs transition-colors border border-amber-500/30 flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah Program Kelas Baru</span>
+          </button>
+        </div>
+
+        {/* SMS Classes Cards / Selector */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {classes.map((cls) => {
             const isSelected = cls.id === selectedClassId;
@@ -235,11 +321,25 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
               </span>
             </div>
             <h3 className="text-2xl font-black text-white mt-0.5">
-              {selectedClass.nama_kelas}
+              {selectedClass?.nama_kelas}
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Trainer Utama: <strong className="text-amber-300">{selectedClass.trainer_utama}</strong>
-            </p>
+            <div className="flex items-center gap-2 mt-0.5">
+              <p className="text-xs text-slate-400">
+                Trainer Utama: <strong className="text-amber-300">{selectedClass?.trainer_utama}</strong>
+              </p>
+              <button 
+                onClick={handleOpenEditClassForm}
+                className="text-[10px] text-amber-400 hover:text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded cursor-pointer transition-colors border border-amber-500/20"
+              >
+                Edit Info
+              </button>
+              <button 
+                onClick={handleDeleteClassClick}
+                className="text-[10px] text-red-400 hover:text-red-300 bg-red-500/10 px-2 py-0.5 rounded cursor-pointer transition-colors border border-red-500/20"
+              >
+                Hapus Kelas
+              </button>
+            </div>
           </div>
 
           <button
@@ -584,6 +684,101 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
           </table>
         </div>
       </div>
+
+      {/* Class Form Modal */}
+      {isClassFormOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b border-slate-800 bg-slate-950/50">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-amber-400" />
+                {editingClassId ? 'Edit Program Kelas' : 'Tambah Program Kelas Baru'}
+              </h3>
+              <button
+                onClick={resetClassForm}
+                className="text-slate-400 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <form onSubmit={handleClassSubmit} className="p-4 space-y-4 overflow-y-auto">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Nama Kelas <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={classNama}
+                  onChange={(e) => setClassNama(e.target.value)}
+                  placeholder="Misal: SMS Manajemen"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-amber-500 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Tagline / Info Singkat
+                </label>
+                <input
+                  type="text"
+                  value={classTagline}
+                  onChange={(e) => setClassTagline(e.target.value)}
+                  placeholder="Misal: Pelatihan Pengurus Yayasan..."
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-amber-500 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Trainer Utama
+                </label>
+                <input
+                  type="text"
+                  value={classTrainer}
+                  onChange={(e) => setClassTrainer(e.target.value)}
+                  placeholder="Misal: Dedi Gunawan"
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-amber-500 focus:outline-none transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Deskripsi Panjang
+                </label>
+                <textarea
+                  value={classDeskripsi}
+                  onChange={(e) => setClassDeskripsi(e.target.value)}
+                  rows={3}
+                  placeholder="Tulis deskripsi kelas..."
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:border-amber-500 focus:outline-none transition-colors resize-none"
+                />
+              </div>
+
+              {/* Modal Footer */}
+              <div className="pt-4 border-t border-slate-800 flex gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={resetClassForm}
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 transition-colors cursor-pointer flex items-center gap-1.5"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>Simpan Kelas</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
