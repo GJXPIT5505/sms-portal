@@ -1,0 +1,6 @@
+{
+  "name": "SMS Portal",
+  "description": "Portal Pelatihan Pengurus Yayasan Pendidikan dan Strategi",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
