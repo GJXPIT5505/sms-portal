@@ -126,7 +126,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
               <img 
                 src={customTemplateUrl} 
                 alt="Template Sertifikat" 
-                className="absolute inset-0 w-full h-full object-cover pointer-events-none" 
+                className="absolute inset-0 w-full h-full object-contain pointer-events-none" 
                 crossOrigin="anonymous"
               />
             )}

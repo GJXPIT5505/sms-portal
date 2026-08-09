@@ -845,7 +845,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                   <img
                     src={templateImageUrl}
                     alt="Template Sertifikat Custom"
-                    className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                    className="absolute inset-0 w-full h-full object-contain pointer-events-none"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 flex flex-col justify-between border-2 border-amber-500/20 m-2 rounded-xl">
