@@ -110,8 +110,8 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
             ref={certificateRef}
             className={`relative rounded-2xl overflow-hidden print:border-slate-900 ${
               customTemplateUrl 
-                ? 'shadow-2xl bg-white print:bg-transparent print:text-black w-full aspect-[16/10] max-w-4xl mx-auto'
-                : 'border-4 border-double border-amber-500/40 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white print:text-black'
+                ? 'shadow-2xl bg-white print:bg-transparent w-full aspect-[16/10] max-w-4xl mx-auto'
+                : 'border-4 border-double border-amber-500/40 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white'
             }`}
           >
             {/* Background Elegant Watermark Ornaments (only for default template) */}
@@ -142,6 +142,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     top: `${customPositions.nama.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.nama.color,
+                    WebkitTextFillColor: customPositions.nama.color,
                     fontSize: `${customPositions.nama.fontSize}px`,
                   }}
                   className="font-serif font-black uppercase tracking-wider whitespace-nowrap"
@@ -157,6 +158,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     top: `${customPositions.kelas.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.kelas.color,
+                    WebkitTextFillColor: customPositions.kelas.color,
                     fontSize: `${customPositions.kelas.fontSize}px`,
                   }}
                   className="font-bold uppercase tracking-widest"
@@ -172,6 +174,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     top: `${customPositions.tanggal.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.tanggal.color,
+                    WebkitTextFillColor: customPositions.tanggal.color,
                     fontSize: `${customPositions.tanggal.fontSize}px`,
                   }}
                   className="font-semibold"
@@ -187,6 +190,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     top: `${customPositions.nomor.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.nomor.color,
+                    WebkitTextFillColor: customPositions.nomor.color,
                     fontSize: `${customPositions.nomor.fontSize}px`,
                   }}
                   className="font-mono tracking-widest font-bold uppercase"
