@@ -33,10 +33,10 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
           useCORS: true,
           logging: false,
         });
-        const image = canvas.toDataURL('image/jpeg', 0.9);
+        const image = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = image;
-        link.download = `Sertifikat_${participant.nama.replace(/\s+/g, '_')}.jpg`;
+        link.download = `Sertifikat_${participant.nama.replace(/\s+/g, '_')}.png`;
         link.click();
       } catch (err) {
         console.error('Failed to generate image', err);
@@ -108,10 +108,10 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
           {/* Certificate Canvas Card */}
           <div 
             ref={certificateRef}
-            className={`relative border-4 border-double border-amber-500/40 rounded-2xl overflow-hidden print:border-slate-900 ${
+            className={`relative rounded-2xl overflow-hidden print:border-slate-900 ${
               customTemplateUrl 
-                ? 'shadow-2xl print:bg-transparent print:text-black w-full aspect-[16/10] max-w-4xl mx-auto'
-                : 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white print:text-black'
+                ? 'shadow-2xl bg-white print:bg-transparent print:text-black w-full aspect-[16/10] max-w-4xl mx-auto'
+                : 'border-4 border-double border-amber-500/40 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white print:text-black'
             }`}
           >
             {/* Background Elegant Watermark Ornaments (only for default template) */}
@@ -144,7 +144,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     color: customPositions.nama.color,
                     fontSize: `${customPositions.nama.fontSize}px`,
                   }}
-                  className="font-serif font-black uppercase tracking-wider whitespace-nowrap drop-shadow-md"
+                  className="font-serif font-black uppercase tracking-wider whitespace-nowrap"
                 >
                   {participant.nama}
                 </div>
@@ -159,7 +159,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     color: customPositions.kelas.color,
                     fontSize: `${customPositions.kelas.fontSize}px`,
                   }}
-                  className="font-bold uppercase tracking-widest drop-shadow-md"
+                  className="font-bold uppercase tracking-widest"
                 >
                   {enrolledClass?.nama_kelas || 'Pelatihan SMS IDN'}
                 </div>
@@ -174,7 +174,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     color: customPositions.tanggal.color,
                     fontSize: `${customPositions.tanggal.fontSize}px`,
                   }}
-                  className="font-semibold drop-shadow-sm"
+                  className="font-semibold"
                 >
                   {enrolledBatch?.tanggal_mulai} s.d {enrolledBatch?.tanggal_selesai}
                 </div>
@@ -189,7 +189,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     color: customPositions.nomor.color,
                     fontSize: `${customPositions.nomor.fontSize}px`,
                   }}
-                  className="font-mono tracking-widest font-bold uppercase drop-shadow-sm"
+                  className="font-mono tracking-widest font-bold uppercase"
                 >
                   {participant.nomor_sertifikat || 'CERT/SMS/2026/001'}
                 </div>

@@ -838,7 +838,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                 onMouseMove={handleCanvasMouseMove}
                 onMouseUp={handleCanvasMouseUp}
                 onMouseLeave={handleCanvasMouseUp}
-                className="relative w-full aspect-[16/10] bg-slate-950 border-4 border-double border-amber-500/40 rounded-2xl overflow-hidden shadow-2xl select-none"
+                className={`relative w-full aspect-[16/10] bg-white rounded-2xl overflow-hidden shadow-2xl select-none ${!templateImageUrl ? 'border-4 border-double border-amber-500/40 bg-slate-950' : ''}`}
               >
                 {/* Custom Uploaded Background Image OR Default Decorative Canvas */}
                 {templateImageUrl ? (
