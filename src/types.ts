@@ -20,6 +20,7 @@ export interface BatchItem {
   tanggal_selesai: string;
   lokasi: string;
   status: ClassStatus;
+  url_template_sertifikat?: string | null;
 }
 
 export interface MaterialItem {

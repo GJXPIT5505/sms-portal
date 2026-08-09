@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ParticipantItem, ClassItem, BatchItem } from '../../types';
+import { api } from '../../api';
 import {
   Award,
   CheckCircle2,
@@ -112,29 +113,59 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     filteredParticipants[0] ||
     participants[0];
 
-  // 3. Template Image Upload & Customization State
-  const [templateImageUrl, setTemplateImageUrl] = useState<string | null>(
-    null
-  );
+  const [templateImageUrl, setTemplateImageUrl] = useState<string | null>(null);
+  const [isUploadingTemplate, setIsUploadingTemplate] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  useEffect(() => {
+    if (selectedBatch?.url_template_sertifikat) {
+      setTemplateImageUrl(selectedBatch.url_template_sertifikat);
+    } else {
+      setTemplateImageUrl(null);
+    }
+  }, [selectedBatchId, selectedBatch]);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        if (event.target?.result) {
-          setTemplateImageUrl(event.target.result as string);
-        }
-      };
-      reader.readAsDataURL(file);
+    if (file && selectedBatch) {
+      setIsUploadingTemplate(true);
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+        const res = await api.post<{url: string}>('/api/upload', formData);
+        setTemplateImageUrl(res.url);
+        
+        // Save to batch
+        await api.put(\`/api/batches/\${selectedBatch.id}\`, {
+          ...selectedBatch,
+          url_template_sertifikat: res.url
+        });
+        
+        // Also update local selectedBatch directly so we don't need a full reload
+        selectedBatch.url_template_sertifikat = res.url;
+      } catch (err: any) {
+        alert('Gagal upload template: ' + err.message);
+      } finally {
+        setIsUploadingTemplate(false);
+      }
     }
   };
 
-  const handleResetTemplate = () => {
+  const handleResetTemplate = async () => {
     setTemplateImageUrl(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
+    }
+    if (selectedBatch && selectedBatch.url_template_sertifikat) {
+      try {
+        await api.put(\`/api/batches/\${selectedBatch.id}\`, {
+          ...selectedBatch,
+          url_template_sertifikat: null
+        });
+        selectedBatch.url_template_sertifikat = undefined;
+      } catch (e) {
+        console.error(e);
+      }
     }
   };
 
@@ -598,10 +629,14 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                 />
                 <label
                   htmlFor="template-file-input"
-                  className="px-3 py-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5"
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                    isUploadingTemplate 
+                      ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                      : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 cursor-pointer'
+                  }`}
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Custom Template</span>
+                  {isUploadingTemplate ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                  <span>{isUploadingTemplate ? 'Mengunggah...' : 'Upload Custom Template'}</span>
                 </label>
 
                 {templateImageUrl && (

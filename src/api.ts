@@ -7,19 +7,27 @@ export const api = {
     return res.json();
   },
   async post<T>(path: string, data: any): Promise<T> {
+    const isFormData = data instanceof FormData;
+    const headers: Record<string, string> = {};
+    if (!isFormData) headers['Content-Type'] = 'application/json';
+
     const res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers,
+      body: isFormData ? data : JSON.stringify(data)
     });
     if (!res.ok) throw new Error(await res.text());
     return res.json();
   },
   async put<T>(path: string, data: any): Promise<T> {
+    const isFormData = data instanceof FormData;
+    const headers: Record<string, string> = {};
+    if (!isFormData) headers['Content-Type'] = 'application/json';
+
     const res = await fetch(`${API_URL}${path}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers,
+      body: isFormData ? data : JSON.stringify(data)
     });
     if (!res.ok) throw new Error(await res.text());
     return res.json();

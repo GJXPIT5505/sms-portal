@@ -7,3 +7,7 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "sms_portal_db"
 database_id = "0daf394d-d9a7-40b5-a342-6f352d869fe6"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "sms-portal-files"

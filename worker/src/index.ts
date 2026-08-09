@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 
 type Bindings = {
   DB: D1Database;
+  BUCKET: R2Bucket;
 };
 
 const app = new Hono<{ Bindings: Bindings }>();
@@ -11,6 +12,50 @@ const app = new Hono<{ Bindings: Bindings }>();
 app.use('*', cors());
 
 app.get('/', (c) => c.text('SMS Portal API is running!'));
+
+// File Upload Endpoint
+app.post('/api/upload', async (c) => {
+  try {
+    const body = await c.req.parseBody();
+    const file = body['file'];
+    
+    if (file && file instanceof File) {
+      // Create a unique filename
+      const ext = file.name.split('.').pop() || '';
+      const baseName = file.name.replace(/\\.[^/.]+$/, "").replace(/[^a-zA-Z0-9]/g, "-");
+      const fileName = `${Date.now()}-${baseName}.${ext}`;
+      
+      // Put file into R2 bucket
+      await c.env.BUCKET.put(fileName, await file.arrayBuffer(), {
+        httpMetadata: { contentType: file.type },
+      });
+      
+      // Serve it through our own worker to avoid configuring R2 public bucket access manually
+      const url = new URL(c.req.url);
+      const fileUrl = `${url.origin}/api/files/${fileName}`;
+      return c.json({ url: fileUrl });
+    }
+    return c.json({ error: 'No file provided' }, 400);
+  } catch (e: any) {
+    return c.json({ error: e.message }, 500);
+  }
+});
+
+// Serve Files from R2
+app.get('/api/files/:filename', async (c) => {
+  const filename = c.req.param('filename');
+  const object = await c.env.BUCKET.get(filename);
+  
+  if (object === null) {
+    return new Response('Not Found', { status: 404 });
+  }
+  
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('etag', object.httpEtag);
+  
+  return new Response(object.body, { headers });
+});
 
 // Utility to create generic CRUD endpoints for a given table
 function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string) {

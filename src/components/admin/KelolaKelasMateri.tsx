@@ -16,7 +16,10 @@ import {
   Clock,
   ExternalLink,
   Search,
+  UploadCloud,
+  Loader2,
 } from 'lucide-react';
+import { api } from '../../api';
 
 interface KelolaKelasMateriProps {
   classes: ClassItem[];
@@ -51,6 +54,8 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
   const [hariKe, setHariKe] = useState<number>(1);
   const [urutanSesi, setUrutanSesi] = useState<number>(1);
   const [batchIdTarget, setBatchIdTarget] = useState<string | null>(null);
+  const [fileToUpload, setFileToUpload] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
 
   const selectedClass = classes.find((c) => c.id === selectedClassId) || classes[0];
 
@@ -75,6 +80,8 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
     setHariKe(1);
     setUrutanSesi(1);
     setBatchIdTarget(null);
+    setFileToUpload(null);
+    setIsUploading(false);
     setIsFormOpen(false);
   };
 
@@ -95,41 +102,58 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
     setIsFormOpen(true);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!judul.trim() || !urlFile.trim()) return;
+    if (!judul.trim()) return;
 
-    if (editingMaterialId) {
-      // Update existing material
-      const updatedMat: MaterialItem = {
-        id: editingMaterialId,
-        class_id: selectedClassId,
-        batch_id: batchIdTarget,
-        judul: judul.trim(),
-        deskripsi: deskripsi.trim(),
-        tipe,
-        url_file: urlFile.trim(),
-        hari_ke: Number(hariKe),
-        urutan_sesi: Number(urutanSesi),
-      };
-      onUpdateMaterial(updatedMat);
-    } else {
-      // Add new material
-      const newMat: MaterialItem = {
-        id: `mat-${Date.now()}`,
-        class_id: selectedClassId,
-        batch_id: batchIdTarget,
-        judul: judul.trim(),
-        deskripsi: deskripsi.trim(),
-        tipe,
-        url_file: urlFile.trim(),
-        hari_ke: Number(hariKe),
-        urutan_sesi: Number(urutanSesi),
-      };
-      onAddMaterial(newMat);
+    setIsUploading(true);
+    let finalUrl = urlFile;
+
+    try {
+      if (fileToUpload) {
+        const formData = new FormData();
+        formData.append('file', fileToUpload);
+        const res = await api.post<{url: string}>('/api/upload', formData);
+        finalUrl = res.url;
+      }
+
+      if (!finalUrl.trim() && !fileToUpload) return;
+
+      if (editingMaterialId) {
+        // Update existing material
+        const updatedMat: MaterialItem = {
+          id: editingMaterialId,
+          class_id: selectedClassId,
+          batch_id: batchIdTarget,
+          judul: judul.trim(),
+          deskripsi: deskripsi.trim(),
+          tipe,
+          url_file: finalUrl.trim(),
+          hari_ke: Number(hariKe),
+          urutan_sesi: Number(urutanSesi),
+        };
+        onUpdateMaterial(updatedMat);
+      } else {
+        // Add new material
+        const newMat: MaterialItem = {
+          id: `mat-${Date.now()}`,
+          class_id: selectedClassId,
+          batch_id: batchIdTarget,
+          judul: judul.trim(),
+          deskripsi: deskripsi.trim(),
+          tipe,
+          url_file: finalUrl.trim(),
+          hari_ke: Number(hariKe),
+          urutan_sesi: Number(urutanSesi),
+        };
+        onAddMaterial(newMat);
+      }
+      resetForm();
+    } catch (e: any) {
+      alert('Gagal mengupload file: ' + e.message);
+    } finally {
+      setIsUploading(false);
     }
-
-    resetForm();
   };
 
   const getTipeIcon = (type: MaterialItem['tipe']) => {
@@ -361,16 +385,66 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
                 </select>
               </div>
 
-              <div className="sm:col-span-2">
-                <label className="block text-slate-300 font-semibold mb-1">URL Link / Download File *</label>
-                <input
-                  type="text"
-                  required
-                  value={urlFile}
-                  onChange={(e) => setUrlFile(e.target.value)}
-                  placeholder="https://example.com/modul.pdf"
-                  className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-amber-400"
-                />
+              <div className="sm:col-span-2 space-y-2">
+                <label className="block text-slate-300 font-semibold mb-1">File Materi / Tautan Eksternal *</label>
+                <div className="flex flex-col gap-3">
+                  {tipe === 'link' || tipe === 'video' ? (
+                    <input
+                      type="text"
+                      required={!fileToUpload}
+                      value={urlFile}
+                      onChange={(e) => setUrlFile(e.target.value)}
+                      placeholder="https://example.com/video-or-link"
+                      className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:outline-none focus:border-amber-400"
+                    />
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="file"
+                          id="file-upload"
+                          className="hidden"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files[0]) {
+                              setFileToUpload(e.target.files[0]);
+                              setUrlFile(''); // Reset url text if a file is uploaded
+                            }
+                          }}
+                        />
+                        <label
+                          htmlFor="file-upload"
+                          className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold cursor-pointer transition-colors flex items-center gap-2"
+                        >
+                          <UploadCloud className="w-4 h-4" />
+                          <span>Pilih File ({tipe === 'pdf' ? '.pdf' : '.pptx, .pdf'})</span>
+                        </label>
+                        {fileToUpload && (
+                          <span className="text-xs text-amber-300 truncate max-w-[200px]">
+                            {fileToUpload.name}
+                          </span>
+                        )}
+                        {!fileToUpload && urlFile && (
+                          <span className="text-xs text-emerald-400 truncate max-w-[200px]">
+                            URL saat ini sudah tersimpan.
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-slate-500 italic">
+                        Atau, jika Anda sudah memiliki link eksternal yang ingin digunakan:
+                      </div>
+                      <input
+                        type="text"
+                        value={urlFile}
+                        onChange={(e) => {
+                          setUrlFile(e.target.value);
+                          setFileToUpload(null);
+                        }}
+                        placeholder="Tempel tautan eksternal di sini jika tidak mengupload file..."
+                        className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-xs focus:outline-none focus:border-amber-400"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="sm:col-span-2">
@@ -396,10 +470,25 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
 
               <button
                 type="submit"
-                className="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1.5 shadow-md"
+                disabled={isUploading}
+                className={`px-5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-md transition-all ${
+                  isUploading
+                    ? 'bg-slate-700 text-slate-400 cursor-not-allowed'
+                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer'
+                }`}
               >
-                <Save className="w-3.5 h-3.5" />
-                <span>{editingMaterialId ? 'Simpan Perubahan' : 'Tambah Materi'}</span>
+                {isUploading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Save className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {isUploading
+                    ? 'Menyimpan...'
+                    : editingMaterialId
+                    ? 'Simpan Perubahan'
+                    : 'Tambah Materi'}
+                </span>
               </button>
             </div>
           </form>

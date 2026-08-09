@@ -27,6 +27,7 @@ CREATE TABLE batches (
   tanggal_selesai TEXT,
   lokasi TEXT,
   status TEXT,
+  url_template_sertifikat TEXT,
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE CASCADE
 );
 
