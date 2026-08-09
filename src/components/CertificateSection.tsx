@@ -10,20 +10,53 @@ interface CertificateSectionProps {
 
 // TODO: Generate sertifikat asli akan menggunakan template dari admin (upload image/PDF) lalu di-overlay nama peserta otomatis menggunakan library pdf-lib di Cloudflare Worker
 
+import html2canvas from 'html2canvas';
+
 export const CertificateSection: React.FC<CertificateSectionProps> = ({
   participant,
   enrolledClass,
   enrolledBatch,
 }) => {
   const isAvailable = participant.status_sertifikat === 'sudah';
+  const certificateRef = React.useRef<HTMLDivElement>(null);
 
-  const handleDownload = () => {
-    if (participant.url_sertifikat) {
+  const handleDownload = async () => {
+    if (participant.url_sertifikat && participant.url_sertifikat.startsWith('http') && !participant.url_sertifikat.includes('example.com')) {
       window.open(participant.url_sertifikat, '_blank');
+      return;
+    }
+
+    if (certificateRef.current) {
+      try {
+        const canvas = await html2canvas(certificateRef.current, {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+        });
+        const image = canvas.toDataURL('image/jpeg', 0.9);
+        const link = document.createElement('a');
+        link.href = image;
+        link.download = `Sertifikat_${participant.nama.replace(/\s+/g, '_')}.jpg`;
+        link.click();
+      } catch (err) {
+        console.error('Failed to generate image', err);
+        window.print();
+      }
     } else {
       window.print();
     }
   };
+
+  const customTemplateUrl = enrolledBatch?.url_template_sertifikat;
+  
+  let customPositions: any = null;
+  if (customTemplateUrl && enrolledBatch.template_positions) {
+    try {
+      customPositions = JSON.parse(enrolledBatch.template_positions);
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   return (
     <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6 print:p-0 print:border-none print:shadow-none print:bg-transparent">
@@ -74,126 +107,189 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
         <div className="space-y-6">
           {/* Certificate Canvas Card */}
           <div 
+            ref={certificateRef}
             className={`relative border-4 border-double border-amber-500/40 rounded-2xl overflow-hidden print:border-slate-900 ${
-              enrolledBatch?.url_template_sertifikat 
-                ? 'shadow-2xl print:bg-transparent print:text-black'
+              customTemplateUrl 
+                ? 'shadow-2xl print:bg-transparent print:text-black w-full aspect-[16/10] max-w-4xl mx-auto'
                 : 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-8 sm:p-12 shadow-2xl print:bg-white print:text-black'
             }`}
           >
             {/* Background Elegant Watermark Ornaments (only for default template) */}
-            {!enrolledBatch?.url_template_sertifikat && (
+            {!customTemplateUrl && (
               <>
                 <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
               </>
             )}
 
-            {enrolledBatch?.url_template_sertifikat && (
+            {customTemplateUrl && (
               <img 
-                src={enrolledBatch.url_template_sertifikat} 
+                src={customTemplateUrl} 
                 alt="Template Sertifikat" 
                 className="absolute inset-0 w-full h-full object-cover pointer-events-none" 
+                crossOrigin="anonymous"
               />
             )}
 
-            {/* Inner Gold Frame Border */}
-            <div className={`relative border border-amber-500/30 rounded-xl space-y-8 text-center ${
-              enrolledBatch?.url_template_sertifikat
-                ? 'p-6 sm:p-10 m-8 sm:m-12 bg-slate-950/70 backdrop-blur-md shadow-2xl'
-                : 'p-6 sm:p-10 bg-slate-950/60 backdrop-blur-sm'
-            }`}>
-              
-              {/* Kop & Logo Header */}
-              <div className="space-y-3 border-b border-[#C87A4B]/30 pb-6">
-                <div className="inline-flex items-center justify-center gap-4">
-                  <img
-                    src="/logo_sms_new.png"
-                    alt="Logo SMS"
-                    className="w-16 h-16 object-contain filter drop-shadow-md shrink-0"
-                  />
-                  <div className="text-left">
-                    <h3 className="text-xl sm:text-2xl font-black tracking-wider text-[#D88A58] uppercase">
-                      SEKOLAH MENGELOLA SEKOLAH
-                    </h3>
-                    <p className="text-[11px] text-slate-300 tracking-widest font-semibold uppercase">
-                      SMS IDN — Yayasan, Sekolah & Pesantren Excellence
-                    </p>
-                  </div>
-                </div>
-
-                <div className="text-[10px] font-mono text-[#D88A58]/90 tracking-widest uppercase">
-                  Nomor Sertifikat: {participant.nomor_sertifikat || 'CERT/SMS/2026/001'}
-                </div>
-              </div>
-
-              {/* Certificate Title */}
-              <div className="space-y-1">
-                <h4 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 tracking-wide uppercase">
-                  SERTIFIKAT KELULUSAN
-                </h4>
-                <p className="text-xs text-amber-300/90 tracking-widest font-mono uppercase">
-                  CERTIFICATE OF COMPLETION
-                </p>
-              </div>
-
-              {/* Recipient Declaration */}
-              <div className="space-y-3">
-                <p className="text-xs text-slate-300 italic font-serif">
-                  Diberikan dengan penuh penghargaan dan kehormatan kepada:
-                </p>
-
-                {/* Participant Name (Uppercase & Elegant Typography) */}
-                <h3 className="text-2xl sm:text-4xl font-extrabold text-amber-400 tracking-wide uppercase font-serif py-2 border-b-2 border-amber-500/30 max-w-2xl mx-auto drop-shadow-md">
+            {customTemplateUrl && customPositions ? (
+              /* CUSTOM TEMPLATE RENDER MODE */
+              <div className="absolute inset-0 pointer-events-none">
+                {/* 1. NAMA PESERTA */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${customPositions.nama.x}%`,
+                    top: `${customPositions.nama.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                    color: customPositions.nama.color,
+                    fontSize: `${customPositions.nama.fontSize}px`,
+                  }}
+                  className="font-serif font-black uppercase tracking-wider whitespace-nowrap drop-shadow-md"
+                >
                   {participant.nama}
-                </h3>
+                </div>
 
-                <p className="text-xs text-slate-300 max-w-xl mx-auto leading-relaxed pt-2">
-                  Telah sukses menyelesaikan dan lulus dalam seluruh rangkaian pelatihan intensif
-                </p>
-              </div>
-
-              {/* Course & Batch Details */}
-              <div className="bg-slate-900/80 border border-amber-500/30 p-4 rounded-xl max-w-xl mx-auto space-y-1">
-                <div className="text-base sm:text-lg font-bold text-white uppercase">
+                {/* 2. NAMA KELAS */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${customPositions.kelas.x}%`,
+                    top: `${customPositions.kelas.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                    color: customPositions.kelas.color,
+                    fontSize: `${customPositions.kelas.fontSize}px`,
+                  }}
+                  className="font-bold uppercase tracking-widest drop-shadow-md"
+                >
                   {enrolledClass?.nama_kelas || 'Pelatihan SMS IDN'}
                 </div>
-                <div className="text-xs text-amber-300 font-semibold">
-                  {enrolledBatch?.nama_batch || 'Batch Resmi'} — Konsep 7-Eleven (07.00 - 23.00 WIB)
+
+                {/* 3. TANGGAL PELAKSANAAN */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${customPositions.tanggal.x}%`,
+                    top: `${customPositions.tanggal.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                    color: customPositions.tanggal.color,
+                    fontSize: `${customPositions.tanggal.fontSize}px`,
+                  }}
+                  className="font-semibold drop-shadow-sm"
+                >
+                  {enrolledBatch?.tanggal_mulai} s.d {enrolledBatch?.tanggal_selesai}
                 </div>
-                <div className="text-[11px] text-slate-400 pt-1">
-                  Diselenggarakan pada tanggal <strong className="text-slate-200">{enrolledBatch?.tanggal_mulai} s.d {enrolledBatch?.tanggal_selesai}</strong> di {enrolledBatch?.lokasi || 'IDN Training Center'}
+
+                {/* 4. NOMOR SERTIFIKAT */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: `${customPositions.nomor.x}%`,
+                    top: `${customPositions.nomor.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                    color: customPositions.nomor.color,
+                    fontSize: `${customPositions.nomor.fontSize}px`,
+                  }}
+                  className="font-mono tracking-widest font-bold uppercase drop-shadow-sm"
+                >
+                  {participant.nomor_sertifikat || 'CERT/SMS/2026/001'}
                 </div>
               </div>
-
-              {/* Signatures & Seal Placeholder */}
-              <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 items-end max-w-2xl mx-auto border-t border-amber-500/20">
-                {/* Official Verification QR & Seal */}
-                <div className="flex flex-col items-center sm:items-start text-left space-y-2">
-                  <div className="w-20 h-20 bg-slate-900 border-2 border-amber-500/40 rounded-xl p-2 flex items-center justify-center text-center shadow-inner">
-                    <div className="text-[9px] font-mono text-amber-400 font-bold leading-tight">
-                      VERIFIED<br />OFFICIAL<br />SMS IDN<br />2026
+            ) : (
+              /* DEFAULT TEMPLATE RENDER MODE */
+              <div className="border border-amber-500/30 p-6 sm:p-10 rounded-xl relative space-y-8 text-center bg-slate-950/60 backdrop-blur-sm">
+                
+                {/* Kop & Logo Header */}
+                <div className="space-y-3 border-b border-[#C87A4B]/30 pb-6">
+                  <div className="inline-flex items-center justify-center gap-4">
+                    <img
+                      src="/logo_sms_new.png"
+                      alt="Logo SMS"
+                      className="w-16 h-16 object-contain filter drop-shadow-md shrink-0"
+                    />
+                    <div className="text-left">
+                      <h3 className="text-xl sm:text-2xl font-black tracking-wider text-[#D88A58] uppercase">
+                        SEKOLAH MENGELOLA SEKOLAH
+                      </h3>
+                      <p className="text-[11px] text-slate-300 tracking-widest font-semibold uppercase">
+                        SMS IDN — Yayasan, Sekolah & Pesantren Excellence
+                      </p>
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-400 font-mono">
-                    Token Verifikasi: {participant.token_pribadi}
+
+                  <div className="text-[10px] font-mono text-[#D88A58]/90 tracking-widest uppercase">
+                    Nomor Sertifikat: {participant.nomor_sertifikat || 'CERT/SMS/2026/001'}
                   </div>
                 </div>
 
-                {/* Trainer / Founder Signature Placeholder */}
-                <div className="flex flex-col items-center sm:items-end text-right space-y-1">
-                  <div className="h-12 flex items-end justify-center font-serif italic text-amber-300 text-lg font-bold border-b border-amber-400/50 px-6 pb-1">
-                    {enrolledClass?.trainer_utama || 'Dedi Gunawan'}
+                {/* Certificate Title */}
+                <div className="space-y-1">
+                  <h4 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 tracking-wide uppercase">
+                    SERTIFIKAT KELULUSAN
+                  </h4>
+                  <p className="text-xs text-amber-300/90 tracking-widest font-mono uppercase">
+                    CERTIFICATE OF COMPLETION
+                  </p>
+                </div>
+
+                {/* Recipient Declaration */}
+                <div className="space-y-3">
+                  <p className="text-xs text-slate-300 italic font-serif">
+                    Diberikan dengan penuh penghargaan dan kehormatan kepada:
+                  </p>
+
+                  {/* Participant Name (Uppercase & Elegant Typography) */}
+                  <h3 className="text-2xl sm:text-4xl font-extrabold text-amber-400 tracking-wide uppercase font-serif py-2 border-b-2 border-amber-500/30 max-w-2xl mx-auto drop-shadow-md">
+                    {participant.nama}
+                  </h3>
+
+                  <p className="text-xs text-slate-300 max-w-xl mx-auto leading-relaxed pt-2">
+                    Telah sukses menyelesaikan dan lulus dalam seluruh rangkaian pelatihan intensif
+                  </p>
+                </div>
+
+                {/* Course & Batch Details */}
+                <div className="bg-slate-900/80 border border-amber-500/30 p-4 rounded-xl max-w-xl mx-auto space-y-1">
+                  <div className="text-base sm:text-lg font-bold text-white uppercase">
+                    {enrolledClass?.nama_kelas || 'Pelatihan SMS IDN'}
                   </div>
-                  <div className="text-xs font-bold text-white">
-                    {enrolledClass?.trainer_utama || 'Dedi Gunawan'}
+                  <div className="text-xs text-amber-300 font-semibold">
+                    {enrolledBatch?.nama_batch || 'Batch Resmi'} — Konsep 7-Eleven (07.00 - 23.00 WIB)
                   </div>
-                  <div className="text-[10px] text-amber-300 font-semibold">
-                    Master Trainer & Founder SMS IDN
+                  <div className="text-[11px] text-slate-400 pt-1">
+                    Diselenggarakan pada tanggal <strong className="text-slate-200">{enrolledBatch?.tanggal_mulai} s.d {enrolledBatch?.tanggal_selesai}</strong> di {enrolledBatch?.lokasi || 'IDN Training Center'}
                   </div>
                 </div>
+
+                {/* Signatures & Seal Placeholder */}
+                <div className="pt-8 grid grid-cols-1 sm:grid-cols-2 gap-8 items-end max-w-2xl mx-auto border-t border-amber-500/20">
+                  {/* Official Verification QR & Seal */}
+                  <div className="flex flex-col items-center sm:items-start text-left space-y-2">
+                    <div className="w-20 h-20 bg-slate-900 border-2 border-amber-500/40 rounded-xl p-2 flex items-center justify-center text-center shadow-inner">
+                      <div className="text-[9px] font-mono text-amber-400 font-bold leading-tight">
+                        VERIFIED<br />OFFICIAL<br />SMS IDN<br />2026
+                      </div>
+                    </div>
+                    <div className="text-[10px] text-slate-400 font-mono">
+                      Token Verifikasi: {participant.token_pribadi}
+                    </div>
+                  </div>
+
+                  {/* Trainer / Founder Signature Placeholder */}
+                  <div className="flex flex-col items-center sm:items-end text-right space-y-1">
+                    <div className="h-12 flex items-end justify-center font-serif italic text-amber-300 text-lg font-bold border-b border-amber-400/50 px-6 pb-1">
+                      {enrolledClass?.trainer_utama || 'Dedi Gunawan'}
+                    </div>
+                    <div className="text-xs font-bold text-white">
+                      {enrolledClass?.trainer_utama || 'Dedi Gunawan'}
+                    </div>
+                    <div className="text-[10px] text-amber-300 font-semibold">
+                      Master Trainer & Founder SMS IDN
+                    </div>
+                  </div>
+                </div>
+
               </div>
-
-            </div>
+            )}
           </div>
 
           {/* Download CTA Bar */}

@@ -21,6 +21,7 @@ export interface BatchItem {
   lokasi: string;
   status: ClassStatus;
   url_template_sertifikat?: string | null;
+  template_positions?: string | null; // JSON string of ElementPositions
 }
 
 export interface MaterialItem {

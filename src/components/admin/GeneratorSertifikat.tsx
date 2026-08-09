@@ -31,6 +31,7 @@ interface GeneratorSertifikatProps {
     status: 'sudah' | 'belum',
     nomorCert?: string
   ) => void;
+  onUpdateBatch?: (updatedBatch: BatchItem) => void;
   onNavigateToPeserta?: () => void;
 }
 
@@ -54,6 +55,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
   classes,
   batches,
   onUpdateParticipantStatus,
+  onUpdateBatch,
   onNavigateToPeserta,
 }) => {
   // 1. Batch Selection State
@@ -120,6 +122,14 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
   useEffect(() => {
     if (selectedBatch?.url_template_sertifikat) {
       setTemplateImageUrl(selectedBatch.url_template_sertifikat);
+      if (selectedBatch.template_positions) {
+        try {
+          const loadedPos = JSON.parse(selectedBatch.template_positions);
+          setPositions(loadedPos);
+        } catch (e) {
+          console.error('Failed to load positions', e);
+        }
+      }
     } else {
       setTemplateImageUrl(null);
     }
@@ -260,6 +270,15 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     setIsGenerating(true);
     setGenerationProgress(0);
     setGenerationSummary(null);
+
+    if (selectedBatch && onUpdateBatch) {
+      onUpdateBatch({
+        ...selectedBatch,
+        template_positions: JSON.stringify(positions),
+      });
+      // also update locally
+      selectedBatch.template_positions = JSON.stringify(positions);
+    }
 
     const selectedParticipantsList = participants.filter((p) =>
       selectedParticipantIds.includes(p.id)

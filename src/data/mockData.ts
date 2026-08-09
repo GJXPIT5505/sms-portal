@@ -338,7 +338,7 @@ export const mockParticipants: ParticipantItem[] = [
     no_wa: '081234567890',
     asal_yayasan_sekolah: 'Yayasan Bina Insani Jakarta',
     batch_id: 'batch-mnj-19',
-    token_pribadi: 'SMS-MNJ-2026',
+    token_pribadi: 'SMS-X9B-Q2M8',
     token_unlock_kelas_lain: [],
     status_sertifikat: 'sudah',
     url_sertifikat: 'https://example.com/sertifikat-ahmad-fauzi.pdf',
@@ -350,7 +350,7 @@ export const mockParticipants: ParticipantItem[] = [
     no_wa: '082198765432',
     asal_yayasan_sekolah: 'SMA Islam Al-Azhar BSD',
     batch_id: 'batch-kpk-12',
-    token_pribadi: 'SMS-KPK-8821',
+    token_pribadi: 'SMS-8FA-31PL',
     token_unlock_kelas_lain: ['sms-manajemen'],
     status_sertifikat: 'sudah',
     url_sertifikat: 'https://example.com/sertifikat-budi-santoso.pdf',
@@ -362,7 +362,7 @@ export const mockParticipants: ParticipantItem[] = [
     no_wa: '085611223344',
     asal_yayasan_sekolah: 'SMP IT Nurul Fikri Depok',
     batch_id: 'batch-it-08',
-    token_pribadi: 'SMS-ITP-3301',
+    token_pribadi: 'SMS-9XQ-V5R2',
     token_unlock_kelas_lain: [],
     status_sertifikat: 'belum',
     url_sertifikat: null,
@@ -374,7 +374,7 @@ export const mockParticipants: ParticipantItem[] = [
     no_wa: '087855667788',
     asal_yayasan_sekolah: 'Pondok Pesantren Darussalam Bogor',
     batch_id: 'batch-ai-05',
-    token_pribadi: 'SMS-AIP-9912',
+    token_pribadi: 'SMS-1AB-98Y1',
     token_unlock_kelas_lain: ['sms-manajemen', 'sms-kepsek'],
     status_sertifikat: 'sudah',
     url_sertifikat: 'https://example.com/sertifikat-hamdan-rasyid.pdf',
@@ -441,10 +441,7 @@ export const mockFeedbacks: FeedbackItem[] = [
 
 // Unlock tokens available for cross-unlock simulation
 export const UNLOCK_TOKENS_MAPPING: Record<string, { class_id: string; class_nama: string }> = {
-  'UNLOCK-MANAJEMEN': { class_id: 'sms-manajemen', class_nama: 'SMS Manajemen' },
-  'UNLOCK-KEPSEK': { class_id: 'sms-kepsek', class_nama: 'SMS Kepsek' },
-  'UNLOCK-IT': { class_id: 'sms-it', class_nama: 'SMS IT' },
-  'UNLOCK-AI': { class_id: 'sms-ai', class_nama: 'SMS AI' },
+  // Generic tokens removed for security
 };
 
 // Modul Keuangan (RAB) Mock Data

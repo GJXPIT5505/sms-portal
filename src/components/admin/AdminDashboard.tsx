@@ -402,6 +402,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 classes={classes}
                 batches={batches}
                 onUpdateParticipantStatus={onUpdateParticipantCertificate}
+                onUpdateBatch={onUpdateBatch}
                 onNavigateToPeserta={() => setActiveMenu('participants_batches')}
               />
             </div>

@@ -227,6 +227,7 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
               <span>Belum punya token?</span>
             </h4>
             <p className="text-[11px] text-slate-300 mt-0.5">
+              Silakan masukkan token peserta resmi atau kode promo dari Admin SMS untuk membuka kelas ini.
               Daftar Kelas <strong className="text-amber-200">{currentClass.nama_kelas}</strong> sekarang untuk mendapatkan token resmi & akses seluruh materi.
             </p>
           </div>
