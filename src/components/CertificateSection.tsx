@@ -47,14 +47,32 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
     }
   };
 
-  const customTemplateUrl = enrolledBatch?.url_template_sertifikat;
-  
-  let customPositions: any = null;
-  if (customTemplateUrl && enrolledBatch.template_positions) {
-    try {
-      customPositions = JSON.parse(enrolledBatch.template_positions);
-    } catch (e) {
-      console.error(e);
+  let customTemplateUrl = enrolledBatch?.url_template_sertifikat || null;
+  let customPositions: any = {
+    nama: { x: 50, y: 45, fontSize: 28, color: '#f59e0b', isBold: true },
+    kelas: { x: 50, y: 58, fontSize: 16, color: '#fef3c7', isBold: false },
+    tanggal: { x: 30, y: 78, fontSize: 13, color: '#cbd5e1', isBold: false },
+    nomor: { x: 70, y: 78, fontSize: 13, color: '#fbbf24', isBold: true },
+  };
+
+  if (customTemplateUrl) {
+    if (customTemplateUrl.includes('#pos=')) {
+      const parts = customTemplateUrl.split('#pos=');
+      customTemplateUrl = parts[0]; // The actual image URL
+      try {
+        const encodedPos = parts[1];
+        if (encodedPos) {
+          customPositions = JSON.parse(decodeURIComponent(encodedPos));
+        }
+      } catch (e) {
+        console.error('Failed to parse positions from URL hash', e);
+      }
+    } else if (enrolledBatch?.template_positions) {
+      try {
+        customPositions = JSON.parse(enrolledBatch.template_positions);
+      } catch (e) {
+        console.error(e);
+      }
     }
   }
 

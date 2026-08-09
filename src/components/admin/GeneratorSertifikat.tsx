@@ -121,8 +121,17 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
 
   useEffect(() => {
     if (selectedBatch?.url_template_sertifikat) {
-      setTemplateImageUrl(selectedBatch.url_template_sertifikat);
-      if (selectedBatch.template_positions) {
+      let url = selectedBatch.url_template_sertifikat;
+      if (url.includes('#pos=')) {
+        const parts = url.split('#pos=');
+        url = parts[0];
+        try {
+          const loadedPos = JSON.parse(decodeURIComponent(parts[1]));
+          setPositions(loadedPos);
+        } catch (e) {
+          console.error('Failed to load positions from URL hash', e);
+        }
+      } else if (selectedBatch.template_positions) {
         try {
           const loadedPos = JSON.parse(selectedBatch.template_positions);
           setPositions(loadedPos);
@@ -130,6 +139,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
           console.error('Failed to load positions', e);
         }
       }
+      setTemplateImageUrl(url);
     } else {
       setTemplateImageUrl(null);
     }
@@ -182,11 +192,23 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
   const handleSavePositions = async () => {
     if (selectedBatch && onUpdateBatch) {
       const posStr = JSON.stringify(positions);
-      onUpdateBatch({
+      let updatedUrl = selectedBatch.url_template_sertifikat || '';
+      if (updatedUrl.includes('#pos=')) {
+        updatedUrl = updatedUrl.split('#pos=')[0];
+      }
+      if (updatedUrl) {
+        updatedUrl = `${updatedUrl}#pos=${encodeURIComponent(posStr)}`;
+      }
+      
+      const updatedBatch = {
         ...selectedBatch,
         template_positions: posStr,
-      });
+        url_template_sertifikat: updatedUrl,
+      };
+      
+      onUpdateBatch(updatedBatch);
       selectedBatch.template_positions = posStr;
+      selectedBatch.url_template_sertifikat = updatedUrl;
       alert('Konfigurasi posisi teks berhasil disimpan!');
     }
   };
