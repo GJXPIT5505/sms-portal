@@ -35,9 +35,6 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="font-extrabold text-lg tracking-tight text-white">
                   SMS Portal
                 </span>
-                <span className="hidden sm:inline-block text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-[#8A9A86]/20 text-[#A3B29F] font-bold border border-[#8A9A86]/40">
-                  Yayasan IDN
-                </span>
               </div>
               <p className="text-xs text-slate-400 hidden md:block">
                 Sekolah Mengelola Sekolah — Program Pelatihan Management Sekolah

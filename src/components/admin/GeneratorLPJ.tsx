@@ -79,7 +79,7 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
     event.lokasi_kegiatan || 'IDN Training Center Pamulang & Hotel Syariah'
   );
   const [penyelenggara, setPenyelenggara] = useState<string>(
-    event.penyelenggara || 'SMS - Sekolah Mengelola Sekolah, Yayasan IDN'
+    event.penyelenggara || 'SMS - Sekolah Mengelola Sekolah'
   );
   const [penyusun, setPenyusun] = useState<string>(
     event.penyusun_laporan || 'Tim Admin Diklat SMS IDN'
@@ -94,15 +94,28 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
   );
 
   // Multi-point Tujuan Kegiatan
-  const [tujuanList, setTujuanList] = useState<string[]>(
-    event.tujuan_kegiatan && event.tujuan_kegiatan.length > 0
-      ? event.tujuan_kegiatan
-      : [
-          'Meningkatkan kapasitas teknis dan manajerial pengelola sekolah Islam mitra IDN.',
-          'Membangun standar operasional prosedur (SOP) manajemen sekolah yang efektif dan berbasis digital.',
-          'Mempererat ukhuwah dan silaturahmi antarpimpinan lembaga pendidikan di Indonesia.',
-        ]
-  );
+  const getInitialTujuanList = () => {
+    if (!event.tujuan_kegiatan) return [
+      'Meningkatkan kapasitas teknis dan manajerial pengelola sekolah Islam mitra IDN.',
+      'Membangun standar operasional prosedur (SOP) manajemen sekolah yang efektif dan berbasis digital.',
+      'Mempererat ukhuwah dan silaturahmi antarpimpinan lembaga pendidikan di Indonesia.'
+    ];
+    if (typeof event.tujuan_kegiatan === 'string') {
+      try {
+        const parsed = JSON.parse(event.tujuan_kegiatan);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {
+        // Fallback to array with the string itself if parsing fails but it has content
+        if (event.tujuan_kegiatan.length > 0) return [event.tujuan_kegiatan];
+      }
+    }
+    if (Array.isArray(event.tujuan_kegiatan) && event.tujuan_kegiatan.length > 0) {
+      return event.tujuan_kegiatan;
+    }
+    return [];
+  };
+
+  const [tujuanList, setTujuanList] = useState<string[]>(getInitialTujuanList());
   const [newTujuanInput, setNewTujuanInput] = useState<string>('');
 
   // Tim Pelaksana
@@ -843,7 +856,7 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
               />
               <div className="text-center sm:text-left">
                 <div className="text-xs font-sans uppercase tracking-widest text-slate-600 font-extrabold">
-                  YAYASAN IDN - PROGRAM SEKOLAH MENGELOLA SEKOLAH (SMS)
+                  PROGRAM SEKOLAH MENGELOLA SEKOLAH (SMS)
                 </div>
                 <h1 className="text-xl sm:text-2xl font-black uppercase text-slate-950 tracking-tight font-sans">
                   LAPORAN PERTANGGUNGJAWABAN (LPJ) KEGIATAN
@@ -1257,7 +1270,7 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
               <div className="space-y-16">
                 <div>
                   <span className="text-slate-600 block">Mengetahui & Menyetujui,</span>
-                  <span className="font-bold text-slate-900">Direktur SMS / Ketua Yayasan IDN</span>
+                  <span className="font-bold text-slate-900">Direktur SMS</span>
                 </div>
                 <div>
                   <div className="font-bold text-slate-900 underline">Ust. Dedi Gunawan</div>

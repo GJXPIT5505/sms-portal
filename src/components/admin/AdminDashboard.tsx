@@ -29,6 +29,8 @@ import {
   Clock,
   Sparkles,
   ChevronRight,
+  Menu,
+  X as XIcon,
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -67,6 +69,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [activeMenu, setActiveMenu] = useState<
     'overview' | 'classes_materials' | 'participants_batches' | 'finance' | 'certificates' | 'feedbacks' | 'guidelines'
   >('overview');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Overview metrics
   const totalParticipants = participants.length;
@@ -120,31 +123,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="space-y-6">
           
           {/* Admin Header Branding */}
-          <div className="flex items-center gap-3 pb-4 border-b border-slate-800">
-            <img
-              src="/logo_sms_new.png"
-              alt="Logo SMS Admin"
-              className="w-10 h-10 object-contain filter drop-shadow-md shrink-0"
-            />
-            <div>
-              <h1 className="font-extrabold text-sm text-white tracking-wide">
-                Control Panel SMS
-              </h1>
-              <p className="text-[10px] text-[#A3B29F] font-mono font-bold">
-                TIM ADMINISTRATOR
-              </p>
+          <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo_sms_new.png"
+                alt="Logo SMS Admin"
+                className="w-10 h-10 object-contain filter drop-shadow-md shrink-0"
+              />
+              <div>
+                <h1 className="font-extrabold text-sm text-white tracking-wide">
+                  Control Panel SMS
+                </h1>
+                <p className="text-[10px] text-[#A3B29F] font-mono font-bold">
+                  TIM ADMINISTRATOR
+                </p>
+              </div>
             </div>
+            {/* Mobile Menu Toggle Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-2 text-slate-400 hover:text-white transition-colors"
+            >
+              {isMobileMenuOpen ? <XIcon className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
 
-          {/* Navigation Items */}
-          <nav className="space-y-1.5">
+          {/* Navigation Items - Hidden on mobile unless open */}
+          <nav className={`space-y-1.5 ${isMobileMenuOpen ? 'block' : 'hidden'} md:block`}>
             {menuItems.map((item) => {
               const isActive = activeMenu === item.id;
 
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveMenu(item.id as any)}
+                  onClick={() => {
+                    setActiveMenu(item.id as any);
+                    setIsMobileMenuOpen(false);
+                  }}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isActive
                       ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/10'
@@ -168,7 +183,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         {/* Sidebar Footer Actions */}
-        <div className="pt-6 border-t border-slate-800 space-y-2">
+        <div className={`pt-6 border-t border-slate-800 space-y-2 ${isMobileMenuOpen ? 'block' : 'hidden'} md:block`}>
           <button
             onClick={onSwitchToParticipant}
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-all cursor-pointer"

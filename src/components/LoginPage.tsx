@@ -63,10 +63,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
         
         <div className="max-w-4xl mx-auto text-center space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Program IDN - Integrasi Data Nusantara</span>
-          </div>
+
 
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-amber-100 to-amber-400 bg-clip-text text-transparent">
             SMS Portal — Sekolah Mengelola Sekolah
@@ -171,49 +168,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
 
         {/* Right Column: Fast Demo Quick Login Presets & Class Overview */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider">
-                  Uji Coba Langsung (Akun Contoh)
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Klik salah satu akun di bawah ini untuk langsung masuk sebagai peserta contoh:
-                </p>
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {participants.map((p) => {
-                const batch = batches.find((b) => b.id === p.batch_id);
-                const cls = classes.find((c) => c.id === batch?.class_id);
-
-                return (
-                  <button
-                    key={p.id}
-                    onClick={() => handlePresetSelect(p)}
-                    className="text-left p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-amber-500/50 hover:bg-slate-900 transition-all group cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-semibold text-xs text-amber-200 group-hover:text-amber-300">
-                        {p.nama}
-                      </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono">
-                        {cls?.nama_kelas}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-400 truncate">
-                      {p.asal_yayasan_sekolah}
-                    </div>
-                    <div className="mt-2 flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                      <span>WA: {p.nomor_wa}</span>
-                      <span className="text-amber-400/80">Token: {p.token_pribadi}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
 
           {/* 4 SMS Program Overview */}
           <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6">

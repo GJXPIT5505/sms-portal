@@ -136,7 +136,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         setTemplateImageUrl(res.url);
         
         // Save to batch
-        await api.put(\`/api/batches/\${selectedBatch.id}\`, {
+        await api.put(`/api/batches/${selectedBatch.id}`, {
           ...selectedBatch,
           url_template_sertifikat: res.url
         });
@@ -158,7 +158,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     }
     if (selectedBatch && selectedBatch.url_template_sertifikat) {
       try {
-        await api.put(\`/api/batches/\${selectedBatch.id}\`, {
+        await api.put(`/api/batches/${selectedBatch.id}`, {
           ...selectedBatch,
           url_template_sertifikat: null
         });
