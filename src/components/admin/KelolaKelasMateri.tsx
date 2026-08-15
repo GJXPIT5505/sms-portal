@@ -188,7 +188,7 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
     setEditingClassId(selectedClass.id);
     setClassNama(selectedClass.nama_kelas);
     setClassTagline(selectedClass.tagline);
-    setClassDeskripsi(selectedClass.deskripsi);
+    setClassDeskripsi(selectedClass.deskripsi_singkat);
     setClassTrainer(selectedClass.trainer_utama);
     setIsClassFormOpen(true);
   };
@@ -203,7 +203,7 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
           ...selectedClass,
           nama_kelas: classNama,
           tagline: classTagline,
-          deskripsi: classDeskripsi,
+          deskripsi_singkat: classDeskripsi,
           trainer_utama: classTrainer,
         });
       }
@@ -214,7 +214,9 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
           id,
           nama_kelas: classNama,
           tagline: classTagline,
-          deskripsi: classDeskripsi,
+          deskripsi_singkat: classDeskripsi,
+          warna_tema: 'from-slate-800 to-slate-900', // Default fallback theme
+          urutan: classes.length + 1,
           trainer_utama: classTrainer,
         });
         setSelectedClassId(id);
@@ -309,6 +311,7 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
       </div>
 
       {/* Selected Class Header & Add Button */}
+      {selectedClass ? (
       <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
           <div>
@@ -684,6 +687,12 @@ export const KelolaKelasMateri: React.FC<KelolaKelasMateriProps> = ({
           </table>
         </div>
       </div>
+      ) : (
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-8 text-center">
+          <BookOpen className="w-12 h-12 text-slate-700 mx-auto mb-3" />
+          <p className="text-slate-400 text-sm">Belum ada program kelas. Silakan tambah kelas baru terlebih dahulu.</p>
+        </div>
+      )}
 
       {/* Class Form Modal */}
       {isClassFormOpen && (
