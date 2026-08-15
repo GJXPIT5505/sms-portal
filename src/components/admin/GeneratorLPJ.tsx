@@ -92,6 +92,9 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
     event.sasaran_peserta ||
       'Para Pengurus Yayasan, Kepala Sekolah, Wakil Kepala Sekolah, serta Staf IT/Manajemen Sekolah Islam.'
   );
+  const [tanggalPembuatanLpj, setTanggalPembuatanLpj] = useState<string>(
+    event.tanggal_pembuatan_lpj || event.tanggal_selesai || new Date().toISOString().split('T')[0]
+  );
 
   // Multi-point Tujuan Kegiatan
   const getInitialTujuanList = () => {
@@ -380,6 +383,7 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
       latar_belakang: latarBelakang,
       sasaran_peserta: sasaranPeserta,
       tujuan_kegiatan: tujuanList,
+      tanggal_pembuatan_lpj: tanggalPembuatanLpj,
     };
     onUpdateEvent(updated);
     alert('Seluruh parameter LPJ berhasil disimpan ke sistem!');
@@ -520,6 +524,18 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
                   type="text"
                   value={sasaranPeserta}
                   onChange={(e) => setSasaranPeserta(e.target.value)}
+                  className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-medium"
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-400 font-bold block mb-1">
+                  Tanggal Pembuatan LPJ
+                </label>
+                <input
+                  type="date"
+                  value={tanggalPembuatanLpj}
+                  onChange={(e) => setTanggalPembuatanLpj(e.target.value)}
                   className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white font-medium"
                 />
               </div>
@@ -1366,7 +1382,7 @@ export const GeneratorLPJ: React.FC<GeneratorLPJProps> = ({
           {/* HALAMAN PENGESAHAN & TANDA TANGAN */}
           <div className="pt-8 border-t border-slate-300 font-sans text-xs space-y-6">
             <div className="text-right text-slate-700">
-              Surakarta/Pamulang, {event.tanggal_selesai}
+              Surakarta/Pamulang, {tanggalPembuatanLpj}
             </div>
 
             <div className="grid grid-cols-2 gap-8 text-center pt-2">

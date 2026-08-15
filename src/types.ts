@@ -91,6 +91,14 @@ export interface FinanceEvent {
   tujuan_kegiatan?: string[];
   latar_belakang?: string;
   sasaran_peserta?: string;
+  tanggal_pembuatan_lpj?: string;
+}
+
+export interface AdminItem {
+  id: string;
+  username: string;
+  password?: string;
+  role?: string;
 }
 
 export type PriorityLevel = 'tinggi' | 'sedang' | 'rendah';

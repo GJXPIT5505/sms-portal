@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Smile,
   Frown,
+  Trash2,
 } from 'lucide-react';
 
 interface RekapFeedbackProps {
@@ -23,6 +24,7 @@ interface RekapFeedbackProps {
   classes: ClassItem[];
   batches?: BatchItem[];
   participants: ParticipantItem[];
+  onDeleteFeedback?: (id: string) => void;
 }
 
 export const RekapFeedback: React.FC<RekapFeedbackProps> = ({
@@ -30,6 +32,7 @@ export const RekapFeedback: React.FC<RekapFeedbackProps> = ({
   classes,
   batches = [],
   participants,
+  onDeleteFeedback,
 }) => {
   // 1. Filter States
   const [selectedClassId, setSelectedClassId] = useState<string>('');
@@ -432,23 +435,40 @@ export const RekapFeedback: React.FC<RekapFeedbackProps> = ({
                         </div>
                       </div>
 
-                      {/* Rating Stars Display */}
-                      <div className="flex flex-col items-end shrink-0">
-                        <div className="flex items-center text-amber-400">
-                          {Array.from({ length: 5 }).map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-3.5 h-3.5 ${
-                                i < fb.rating
-                                  ? 'fill-amber-400 text-amber-400'
-                                  : 'text-slate-800'
-                              }`}
-                            />
-                          ))}
+                      {/* Rating Stars Display & Delete */}
+                      <div className="flex flex-col items-end shrink-0 gap-1.5">
+                        <div className="flex items-center justify-end w-full">
+                          {onDeleteFeedback && (
+                            <button
+                              onClick={() => {
+                                if (confirm('Apakah Anda yakin ingin menghapus feedback ini?')) {
+                                  onDeleteFeedback(fb.id);
+                                }
+                              }}
+                              className="text-slate-500 hover:text-red-400 transition-colors p-1"
+                              title="Hapus Feedback"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                         </div>
-                        <span className="text-[10px] font-mono text-amber-400 mt-0.5">
-                          {fb.rating} / 5
-                        </span>
+                        <div className="flex flex-col items-end">
+                          <div className="flex items-center text-amber-400">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                              <Star
+                                key={i}
+                                className={`w-3.5 h-3.5 ${
+                                  i < fb.rating
+                                    ? 'fill-amber-400 text-amber-400'
+                                    : 'text-slate-800'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                          <span className="text-[10px] font-mono text-amber-400 mt-0.5">
+                            {fb.rating} / 5
+                          </span>
+                        </div>
                       </div>
                     </div>
 

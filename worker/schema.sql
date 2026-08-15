@@ -8,6 +8,14 @@ DROP TABLE IF EXISTS participants;
 DROP TABLE IF EXISTS materials;
 DROP TABLE IF EXISTS batches;
 DROP TABLE IF EXISTS classes;
+DROP TABLE IF EXISTS admins;
+
+CREATE TABLE admins (
+  id TEXT PRIMARY KEY,
+  username TEXT UNIQUE NOT NULL,
+  password TEXT NOT NULL,
+  role TEXT
+);
 
 CREATE TABLE classes (
   id TEXT PRIMARY KEY,
@@ -87,6 +95,7 @@ CREATE TABLE finance_events (
   tujuan_kegiatan TEXT,
   latar_belakang TEXT,
   sasaran_peserta TEXT,
+  tanggal_pembuatan_lpj TEXT,
   FOREIGN KEY (class_id) REFERENCES classes(id) ON DELETE SET NULL,
   FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL
 );

@@ -151,7 +151,8 @@ const tables = [
   'income_items',
   'expense_items',
   'evaluation_points',
-  'action_items'
+  'action_items',
+  'admins'
 ];
 
 tables.forEach(tableName => {

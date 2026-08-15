@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
 import { Shield, Lock, User, ArrowLeft, AlertCircle, KeyRound, CheckCircle2 } from 'lucide-react';
 
+import { AdminItem } from '../../types';
+
 interface AdminLoginProps {
+  admins: AdminItem[];
   onLoginSuccess: () => void;
   onBackToParticipant: () => void;
 }
 
 export const AdminLogin: React.FC<AdminLoginProps> = ({
+  admins,
   onLoginSuccess,
   onBackToParticipant,
 }) => {
@@ -21,8 +25,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
     setIsLoading(true);
 
     setTimeout(() => {
-      // Hardcoded Admin Login
-      if (username.trim() === 'smsidn' && password === 'smsidnmantab123') {
+      // Hardcoded Admin Login OR DB Admin Login
+      if ((username.trim() === 'smsidn' && password === 'smsidnmantab123') ||
+          admins.some(a => a.username === username.trim() && a.password === password)) {
         setIsLoading(false);
         onLoginSuccess();
       } else {

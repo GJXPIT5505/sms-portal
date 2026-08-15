@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ParticipantItem, ClassItem, BatchItem, MaterialItem, FeedbackItem } from './types';
+import { ParticipantItem, ClassItem, BatchItem, MaterialItem, FeedbackItem, AdminItem } from './types';
 import { api } from './api';
 import { Header } from './components/Header';
 import { LoginPage } from './components/LoginPage';
@@ -14,6 +14,7 @@ export default function App() {
   const [materials, setMaterials] = useState<MaterialItem[]>([]);
   const [participants, setParticipants] = useState<ParticipantItem[]>([]);
   const [feedbacks, setFeedbacks] = useState<FeedbackItem[]>([]);
+  const [admins, setAdmins] = useState<AdminItem[]>([]);
   
   const [isLoading, setIsLoading] = useState(true);
 
@@ -54,16 +55,18 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, b, m, p, f] = await Promise.all([
+        const [c, b, m, p, f, a] = await Promise.all([
           api.get<ClassItem[]>('/api/classes'),
           api.get<BatchItem[]>('/api/batches'),
           api.get<MaterialItem[]>('/api/materials'),
           api.get<ParticipantItem[]>('/api/participants'),
           api.get<FeedbackItem[]>('/api/feedbacks'),
+          api.get<AdminItem[]>('/api/admins'),
         ]);
         setClasses(c);
         setBatches(b);
         setMaterials(m);
+        setAdmins(a);
         
         // Parse JSON for tokens
         const parsedParticipants = p.map(x => ({
@@ -256,6 +259,27 @@ export default function App() {
     } catch (e) { console.error(e); }
   };
 
+  const handleDeleteFeedback = async (feedbackId: string) => {
+    try {
+      await api.delete(`/api/feedbacks/${feedbackId}`);
+      setFeedbacks((prev) => prev.filter((f) => f.id !== feedbackId));
+    } catch (e) { console.error(e); }
+  };
+
+  const handleAddAdmin = async (newAdmin: AdminItem) => {
+    try {
+      await api.post('/api/admins', newAdmin);
+      setAdmins((prev) => [newAdmin, ...prev]);
+    } catch (e) { console.error(e); }
+  };
+
+  const handleDeleteAdmin = async (adminId: string) => {
+    try {
+      await api.delete(`/api/admins/${adminId}`);
+      setAdmins((prev) => prev.filter((a) => a.id !== adminId));
+    } catch (e) { console.error(e); }
+  };
+
   // Handlers for Admin Login / Toggle
   const handleAdminLoginSuccess = () => {
     setIsAdminLoggedIn(true);
@@ -319,12 +343,17 @@ export default function App() {
             onAddParticipant={handleAddParticipant}
             onDeleteParticipant={handleDeleteParticipant}
             onUpdateParticipantCertificate={handleUpdateParticipantCertificate}
+            onDeleteFeedback={handleDeleteFeedback}
+            admins={admins}
+            onAddAdmin={handleAddAdmin}
+            onDeleteAdmin={handleDeleteAdmin}
             onLogoutAdmin={handleLogoutAdmin}
             onSwitchToParticipant={() => setIsAdminMode(false)}
           />
         ) : (
           /* ADMIN LOGIN PAGE */
           <AdminLogin
+            admins={admins}
             onLoginSuccess={handleAdminLoginSuccess}
             onBackToParticipant={() => setIsAdminMode(false)}
           />

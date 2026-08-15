@@ -5,9 +5,11 @@ import {
   BatchItem,
   ParticipantItem,
   FeedbackItem,
+  AdminItem,
 } from '../../types';
 import { KelolaKelasMateri } from './KelolaKelasMateri';
 import { KelolaPesertaBatch } from './KelolaPesertaBatch';
+import { ManajemenAdmin } from './ManajemenAdmin';
 import { GeneratorSertifikat } from './GeneratorSertifikat';
 import { RekapFeedback } from './RekapFeedback';
 import { PanduanTimSMS } from './PanduanTimSMS';
@@ -39,6 +41,7 @@ interface AdminDashboardProps {
   batches: BatchItem[];
   participants: ParticipantItem[];
   feedbacks: FeedbackItem[];
+  admins: AdminItem[];
   onAddClass?: (newClass: ClassItem) => void;
   onUpdateClass?: (updatedClass: ClassItem) => void;
   onDeleteClass?: (id: string) => void;
@@ -51,6 +54,9 @@ interface AdminDashboardProps {
   onAddParticipant: (newP: ParticipantItem) => void;
   onDeleteParticipant: (id: string) => void;
   onUpdateParticipantCertificate: (id: string, status: 'sudah' | 'belum', noCert?: string) => void;
+  onDeleteFeedback: (id: string) => void;
+  onAddAdmin: (newAdmin: AdminItem) => void;
+  onDeleteAdmin: (id: string) => void;
   onLogoutAdmin: () => void;
   onSwitchToParticipant: () => void;
 }
@@ -61,6 +67,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   batches,
   participants,
   feedbacks,
+  admins,
   onAddClass,
   onUpdateClass,
   onDeleteClass,
@@ -73,11 +80,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onAddParticipant,
   onDeleteParticipant,
   onUpdateParticipantCertificate,
+  onDeleteFeedback,
+  onAddAdmin,
+  onDeleteAdmin,
   onLogoutAdmin,
   onSwitchToParticipant,
 }) => {
   const [activeMenu, setActiveMenu] = useState<
-    'overview' | 'classes_materials' | 'participants_batches' | 'finance' | 'certificates' | 'feedbacks' | 'guidelines'
+    'overview' | 'classes_materials' | 'participants_batches' | 'finance' | 'certificates' | 'feedbacks' | 'guidelines' | 'admins'
   >('overview');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -122,6 +132,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'guidelines',
       label: 'Panduan Tim SMS',
       icon: <HelpCircle className="w-4 h-4" />,
+    },
+    {
+      id: 'admins',
+      label: 'Manajemen Admin',
+      icon: <Shield className="w-4 h-4" />,
     },
   ];
 
@@ -416,6 +431,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 classes={classes}
                 batches={batches}
                 participants={participants}
+                onDeleteFeedback={onDeleteFeedback}
               />
             </div>
           )}
@@ -424,6 +440,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           {activeMenu === 'guidelines' && (
             <div className="animate-fade-in">
               <PanduanTimSMS />
+            </div>
+          )}
+
+          {/* PAGE 7: MANAJEMEN ADMIN */}
+          {activeMenu === 'admins' && (
+            <div className="animate-fade-in">
+              <ManajemenAdmin
+                admins={admins}
+                onAddAdmin={onAddAdmin}
+                onDeleteAdmin={onDeleteAdmin}
+              />
             </div>
           )}
 
