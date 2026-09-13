@@ -5,7 +5,7 @@ import { api } from '../../api';
 
 interface RegistrationManagerProps {
   batches: BatchItem[];
-  onParticipantAdded: (participant: ParticipantItem) => void;
+  onParticipantAdded: (participant: ParticipantItem) => Promise<void> | void;
 }
 
 export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batches, onParticipantAdded }) => {
@@ -68,7 +68,7 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
       };
 
       // Call parent handler to create participant and update state.
-      onParticipantAdded(newParticipant);
+      await onParticipantAdded(newParticipant);
       
       // Update local state
       setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'approved', batch_id: approveBatchId } : r));

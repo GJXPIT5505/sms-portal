@@ -241,7 +241,10 @@ export default function App() {
       const pData = { ...newP, token_unlock_kelas_lain: JSON.stringify(newP.token_unlock_kelas_lain || []) };
       await api.post('/api/participants', pData);
       setParticipants((prev) => [newP, ...prev]);
-    } catch (e) { console.error(e); }
+    } catch (e) { 
+      console.error(e); 
+      throw e;
+    }
   };
 
   const handleDeleteParticipant = async (participantId: string) => {
