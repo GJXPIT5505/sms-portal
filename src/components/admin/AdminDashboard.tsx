@@ -53,9 +53,10 @@ interface AdminDashboardProps {
   onAddBatch: (newBatch: BatchItem) => void;
   onUpdateBatch?: (updatedBatch: BatchItem) => void;
   onDeleteBatch?: (id: string) => void;
-  onAddParticipant: (newP: ParticipantItem) => void;
-  onDeleteParticipant: (id: string) => void;
-  onUpdateParticipantCertificate: (id: string, status: 'sudah' | 'belum', noCert?: string) => void;
+  onAddParticipant: (newParticipant: ParticipantItem) => void;
+  onUpdateParticipant?: (updatedParticipant: ParticipantItem) => void;
+  onDeleteParticipant: (participantId: string) => void;
+  onUpdateParticipantCertificate: (participantId: string, status: 'sudah' | 'belum', noCert?: string, urlCert?: string) => void;
   onDeleteFeedback: (id: string) => void;
   onAddAdmin: (newAdmin: AdminItem) => void;
   onDeleteAdmin: (id: string) => void;
@@ -80,6 +81,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onUpdateBatch,
   onDeleteBatch,
   onAddParticipant,
+  onUpdateParticipant,
   onDeleteParticipant,
   onUpdateParticipantCertificate,
   onDeleteFeedback,
@@ -404,6 +406,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 onUpdateBatch={onUpdateBatch}
                 onDeleteBatch={onDeleteBatch}
                 onAddParticipant={onAddParticipant}
+                onUpdateParticipant={onUpdateParticipant}
                 onDeleteParticipant={onDeleteParticipant}
               />
             </div>

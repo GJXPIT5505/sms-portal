@@ -29,6 +29,7 @@ interface KelolaPesertaBatchProps {
   onUpdateBatch?: (updatedBatch: BatchItem) => void;
   onDeleteBatch?: (id: string) => void;
   onAddParticipant: (newParticipant: ParticipantItem) => void;
+  onUpdateParticipant?: (updatedParticipant: ParticipantItem) => void;
   onDeleteParticipant: (participantId: string) => void;
 }
 
@@ -40,6 +41,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
   onUpdateBatch,
   onDeleteBatch,
   onAddParticipant,
+  onUpdateParticipant,
   onDeleteParticipant,
 }) => {
   const [activeTab, setActiveTab] = useState<'peserta' | 'batch'>('peserta');
@@ -62,7 +64,9 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
 
   // Add Participant Modal State
   const [isAddParticipantOpen, setIsAddParticipantOpen] = useState<boolean>(false);
+  const [editingParticipantId, setEditingParticipantId] = useState<string | null>(null);
   const [namaPeserta, setNamaPeserta] = useState<string>('');
+  const [emailPeserta, setEmailPeserta] = useState<string>('');
   const [asalYayasan, setAsalYayasan] = useState<string>('');
   const [nomorWa, setNomorWa] = useState<string>('');
   const [batchIdPeserta, setBatchIdPeserta] = useState<string>(batches[0]?.id || '');
@@ -84,6 +88,28 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
       code2 += chars.charAt(Math.floor(Math.random() * chars.length));
     }
     return `SMS-${code1}-${code2}`;
+  };
+
+  const handleOpenAddParticipant = () => {
+    setEditingParticipantId(null);
+    setNamaPeserta('');
+    setEmailPeserta('');
+    setAsalYayasan('');
+    setNomorWa('');
+    setBatchIdPeserta(batches[0]?.id || '');
+    setStatusSertifikat('belum');
+    setIsAddParticipantOpen(true);
+  };
+
+  const handleOpenEditParticipant = (p: ParticipantItem) => {
+    setEditingParticipantId(p.id);
+    setNamaPeserta(p.nama);
+    setEmailPeserta(p.email || '');
+    setAsalYayasan(p.asal_yayasan_sekolah || '');
+    setNomorWa(p.no_wa || p.nomor_wa || '');
+    setBatchIdPeserta(p.batch_id);
+    setStatusSertifikat(p.status_sertifikat);
+    setIsAddParticipantOpen(true);
   };
 
   const handleOpenAddBatch = () => {
@@ -143,24 +169,45 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
     e.preventDefault();
     if (!namaPeserta.trim()) return;
 
-    const newToken = generateRandomToken();
-
-    const newP: ParticipantItem = {
-      id: `part-${Date.now()}`,
-      nama: namaPeserta.trim(),
-      no_wa: nomorWa.trim() || '081234567890',
-      nomor_wa: nomorWa.trim() || '081234567890',
-      asal_yayasan_sekolah: asalYayasan.trim() || 'Yayasan Pendidikan',
-      batch_id: batchIdPeserta,
-      token_pribadi: newToken,
-      token_unlock_kelas_lain: [],
-      status_sertifikat: statusSertifikat,
-      url_sertifikat: statusSertifikat === 'sudah' ? 'https://example.com/sertifikat.pdf' : null,
-      nomor_sertifikat: statusSertifikat === 'sudah' ? `CERT/SMS/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}` : null,
-    };
-
-    onAddParticipant(newP);
+    if (editingParticipantId) {
+      if (onUpdateParticipant) {
+        const existingP = participants.find(p => p.id === editingParticipantId);
+        if (!existingP) return;
+        
+        onUpdateParticipant({
+          ...existingP,
+          nama: namaPeserta.trim(),
+          email: emailPeserta.trim(),
+          no_wa: nomorWa.trim() || existingP.no_wa,
+          nomor_wa: nomorWa.trim() || existingP.nomor_wa,
+          asal_yayasan_sekolah: asalYayasan.trim() || existingP.asal_yayasan_sekolah,
+          batch_id: batchIdPeserta,
+          status_sertifikat: statusSertifikat,
+          url_sertifikat: statusSertifikat === 'sudah' ? existingP.url_sertifikat || 'https://example.com/sertifikat.pdf' : null,
+          nomor_sertifikat: statusSertifikat === 'sudah' ? existingP.nomor_sertifikat || `CERT/SMS/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}` : null,
+        });
+      }
+    } else {
+      const newToken = generateRandomToken();
+      const newP: ParticipantItem = {
+        id: `part-${Date.now()}`,
+        nama: namaPeserta.trim(),
+        email: emailPeserta.trim(),
+        no_wa: nomorWa.trim() || '081234567890',
+        nomor_wa: nomorWa.trim() || '081234567890',
+        asal_yayasan_sekolah: asalYayasan.trim() || 'Yayasan Pendidikan',
+        batch_id: batchIdPeserta,
+        token_pribadi: newToken,
+        token_unlock_kelas_lain: [],
+        status_sertifikat: statusSertifikat,
+        url_sertifikat: statusSertifikat === 'sudah' ? 'https://example.com/sertifikat.pdf' : null,
+        nomor_sertifikat: statusSertifikat === 'sudah' ? `CERT/SMS/${new Date().getFullYear()}/${Math.floor(1000 + Math.random() * 9000)}` : null,
+      };
+      onAddParticipant(newP);
+    }
+    
     setNamaPeserta('');
+    setEmailPeserta('');
     setAsalYayasan('');
     setNomorWa('');
     setIsAddParticipantOpen(false);
@@ -315,7 +362,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
               </button>
 
               <button
-                onClick={() => setIsAddParticipantOpen(true)}
+                onClick={handleOpenAddParticipant}
                 className="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-lg shadow-amber-500/20 cursor-pointer flex items-center gap-2"
               >
                 <Plus className="w-4 h-4" />
@@ -393,17 +440,26 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
                         </td>
 
                         <td className="p-3.5 whitespace-nowrap text-right">
-                          <button
-                            onClick={() => {
-                              if (confirm(`Hapus peserta "${p.nama}"?`)) {
-                                onDeleteParticipant(p.id);
-                              }
-                            }}
-                            className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors cursor-pointer border border-red-500/20"
-                            title="Hapus Peserta"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              onClick={() => handleOpenEditParticipant(p)}
+                              className="p-1.5 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 rounded-lg transition-colors cursor-pointer border border-amber-500/20"
+                              title="Edit Peserta"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`Hapus peserta "${p.nama}"?`)) {
+                                  onDeleteParticipant(p.id);
+                                }
+                              }}
+                              className="p-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition-colors cursor-pointer border border-red-500/20"
+                              title="Hapus Peserta"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -519,7 +575,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="text-base font-black text-white flex items-center gap-2">
                 <Plus className="w-5 h-5 text-amber-400" />
-                <span>Tambah Peserta Manual</span>
+                <span>{editingParticipantId ? 'Edit Data Peserta' : 'Tambah Peserta Manual'}</span>
               </h3>
               <button
                 onClick={() => setIsAddParticipantOpen(false)}
@@ -538,6 +594,18 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
                   value={namaPeserta}
                   onChange={(e) => setNamaPeserta(e.target.value)}
                   placeholder="Misal: Ust. Ahmad Fauzi, S.Pd."
+                  className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"
+                />
+              </div>
+
+              <div>
+                <label className="block text-slate-300 font-semibold mb-1">Email Peserta *</label>
+                <input
+                  type="email"
+                  required
+                  value={emailPeserta}
+                  onChange={(e) => setEmailPeserta(e.target.value)}
+                  placeholder="Misal: user@example.com"
                   className="w-full p-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -598,7 +666,7 @@ export const KelolaPesertaBatch: React.FC<KelolaPesertaBatchProps> = ({
 
               <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-amber-300 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>Token pribadi akan di-generate otomatis dengan format <strong>SMS-XXXX-XXXX</strong></span>
+                <span>{editingParticipantId ? 'Token pribadi tidak akan berubah saat diedit.' : 'Token pribadi akan di-generate otomatis dengan format <strong>SMS-XXXX-XXXX</strong>'}</span>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">

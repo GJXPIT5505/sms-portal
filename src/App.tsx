@@ -247,6 +247,17 @@ export default function App() {
     }
   };
 
+  const handleUpdateParticipant = async (updatedP: ParticipantItem) => {
+    try {
+      const pData = { ...updatedP, token_unlock_kelas_lain: JSON.stringify(updatedP.token_unlock_kelas_lain || []) };
+      await api.put(`/api/participants/${updatedP.id}`, pData);
+      setParticipants((prev) => prev.map((p) => p.id === updatedP.id ? updatedP : p));
+    } catch (e) {
+      console.error(e);
+      throw e;
+    }
+  };
+
   const handleDeleteParticipant = async (participantId: string) => {
     try {
       await api.delete(`/api/participants/${participantId}`);
@@ -369,6 +380,7 @@ export default function App() {
             onUpdateBatch={handleUpdateBatch}
             onDeleteBatch={handleDeleteBatch}
             onAddParticipant={handleAddParticipant}
+            onUpdateParticipant={handleUpdateParticipant}
             onDeleteParticipant={handleDeleteParticipant}
             onUpdateParticipantCertificate={handleUpdateParticipantCertificate}
             onDeleteFeedback={handleDeleteFeedback}
