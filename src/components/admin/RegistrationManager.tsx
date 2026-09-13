@@ -14,6 +14,9 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('pending');
 
+  const [selectedRegForApprove, setSelectedRegForApprove] = useState<RegistrationItem | null>(null);
+  const [approveBatchId, setApproveBatchId] = useState<string>('');
+
   useEffect(() => {
     loadRegistrations();
   }, []);
@@ -32,12 +35,18 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
     }
   };
 
-  const handleApprove = async (reg: RegistrationItem) => {
-    if (!window.confirm(`Setujui pendaftaran untuk ${reg.nama_lengkap}?`)) return;
-
+  const confirmApprove = async () => {
+    if (!selectedRegForApprove) return;
+    if (!approveBatchId) {
+      alert('Pilih batch terlebih dahulu.');
+      return;
+    }
+    
+    const reg = selectedRegForApprove;
+    
     try {
-      // 1. Update status to approved
-      await api.put(`/api/registrations/${reg.id}`, { ...reg, status: 'approved' });
+      // 1. Update status to approved and set batch_id
+      await api.put(`/api/registrations/${reg.id}`, { ...reg, status: 'approved', batch_id: approveBatchId });
       
       // 2. Create Participant
       // Format no_wa consistently, guarding against undefined/null
@@ -50,7 +59,7 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
         no_wa: cleanWa,
         nomor_wa: cleanWa,
         asal_yayasan_sekolah: reg.nama_lembaga || '-',
-        batch_id: reg.batch_id,
+        batch_id: approveBatchId,
         token_pribadi: `SMS-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
         token_unlock_kelas_lain: [],
         status_sertifikat: 'belum',
@@ -59,12 +68,13 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
       };
 
       // Call parent handler to create participant and update state.
-      // (The API POST is handled inside App.tsx's handleAddParticipant)
       onParticipantAdded(newParticipant);
       
       // Update local state
-      setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'approved' } : r));
+      setRegistrations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'approved', batch_id: approveBatchId } : r));
       
+      setSelectedRegForApprove(null);
+      setApproveBatchId('');
       alert('Pendaftaran disetujui dan akun peserta berhasil dibuat.');
     } catch (error) {
       console.error('Failed to approve registration', error);
@@ -174,7 +184,10 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
                         {reg.status === 'pending' && (
                           <>
                             <button
-                              onClick={() => handleApprove(reg)}
+                              onClick={() => {
+                                setSelectedRegForApprove(reg);
+                                setApproveBatchId(''); // reset selection
+                              }}
                               title="Setujui & Buat Akun"
                               className="p-2 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500 hover:text-white rounded-lg transition-colors border border-emerald-500/20 hover:border-emerald-500"
                             >
@@ -205,6 +218,56 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
           </table>
         </div>
       </div>
+
+      {/* Approve Registration Modal */}
+      {selectedRegForApprove && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+          <div className="bg-[#1A1A1C] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="p-6 border-b border-white/5 bg-[#121214]">
+              <h3 className="text-xl font-bold text-white">Setujui Pendaftaran</h3>
+              <p className="text-sm text-slate-400 mt-1">Pilih batch untuk <span className="font-semibold text-amber-400">{selectedRegForApprove.nama_lengkap}</span></p>
+            </div>
+            
+            <div className="p-6 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                  Masukkan ke Batch
+                </label>
+                <select
+                  value={approveBatchId}
+                  onChange={(e) => setApproveBatchId(e.target.value)}
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-emerald-500/50 [&>option]:bg-slate-900 [&>option]:text-white"
+                >
+                  <option value="">-- Pilih Batch --</option>
+                  {batches.map(b => (
+                    <option key={b.id} value={b.id}>{b.nama_batch}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="p-6 border-t border-white/5 bg-[#121214] flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setSelectedRegForApprove(null);
+                  setApproveBatchId('');
+                }}
+                className="px-6 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                onClick={confirmApprove}
+                disabled={!approveBatchId}
+                className="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-black transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Setujui & Buat Akun
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

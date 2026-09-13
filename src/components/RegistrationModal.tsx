@@ -9,15 +9,6 @@ interface RegistrationModalProps {
 }
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, onClose }) => {
-  const [batches, setBatches] = useState<BatchItem[]>([]);
-  
-  useEffect(() => {
-    if (!isOpen) return;
-    fetch((import.meta.env.VITE_API_URL || 'https://sms-portal-api.gilangjanuar210.workers.dev') + '/api/public/batches')
-      .then(r => r.json())
-      .then(data => setBatches(data))
-      .catch(() => {});
-  }, [isOpen]);
   const [formData, setFormData] = useState<Partial<RegistrationItem>>({
     batch_id: '',
     email: '',
@@ -54,9 +45,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, on
     setErrorMsg('');
     setSuccessMsg('');
 
-    // Basic Validation
-    if (!formData.batch_id || !formData.email || !formData.nama_lengkap || !formData.nomor_wa) {
-      setErrorMsg('Harap lengkapi field yang wajib diisi (Batch, Email, Nama Lengkap, Nomor WA).');
+    // Basic Validation (batch_id is now selected by admin)
+    if (!formData.email || !formData.nama_lengkap || !formData.nomor_wa) {
+      setErrorMsg('Harap lengkapi field yang wajib diisi (Email, Nama Lengkap, Nomor WA).');
       return;
     }
 
@@ -67,6 +58,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, on
         id: `reg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         status: 'pending',
         tanggal_daftar: new Date().toISOString(),
+        batch_id: null as any, // Send null since they don't pick a batch yet
       };
 
       await api.post('/api/registrations', newRegistration);
@@ -143,25 +135,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, on
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               
-              {/* Batch */}
-              <div className="space-y-2 md:col-span-2">
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-                  Pilih Batch <span className="text-red-500">*</span>
-                </label>
-                <select
-                  name="batch_id"
-                  value={formData.batch_id}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-amber-500/50 [&>option]:bg-slate-900 [&>option]:text-white"
-                  required
-                >
-                  <option value="">-- Pilih Batch --</option>
-                  {batches.map(b => (
-                    <option key={b.id} value={b.id}>{b.nama_batch}</option>
-                  ))}
-                </select>
-              </div>
-
               {/* Email */}
               <div className="space-y-2">
                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
