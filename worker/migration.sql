@@ -21,3 +21,10 @@ CREATE TABLE IF NOT EXISTS registrations (
   tanggal_daftar TEXT,
   FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS otps (
+  id TEXT PRIMARY KEY,
+  participant_id TEXT NOT NULL,
+  pin TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
