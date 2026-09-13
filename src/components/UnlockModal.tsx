@@ -98,7 +98,7 @@ export const UnlockModal: React.FC<UnlockModalProps> = ({
   };
 
   // WhatsApp CTA Link formatting
-  const waText = encodeURIComponent(`Halo Kak Gilang, saya mau daftar ${currentClass.nama_kelas}`);
+  const waText = encodeURIComponent(`Halo Admin, saya mau daftar ${currentClass.nama_kelas}`);
   const waUrl = `https://wa.me/628984006000?text=${waText}`;
 
   return (
