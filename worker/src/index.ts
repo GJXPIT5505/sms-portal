@@ -155,7 +155,7 @@ app.post('/api/auth/request-pin', async (c) => {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          from: 'onboarding@resend.dev',
+          from: 'SMS Portal <sms@smsidn.id>',
           to: [found.email],
           subject: 'Kode PIN Login SMS Portal',
           html: `
