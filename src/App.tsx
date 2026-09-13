@@ -401,6 +401,7 @@ export default function App() {
           onLoginSuccess={handleLoginSuccess}
           onOpenAdminMode={() => setIsAdminMode(true)}
           classes={classes}
+          batches={batches}
         />
       )}
 

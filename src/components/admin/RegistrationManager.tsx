@@ -40,15 +40,15 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
       await api.put(`/api/registrations/${reg.id}`, { ...reg, status: 'approved' });
       
       // 2. Create Participant
-      // Format no_wa consistently (e.g., replace 08 with 628 or just clean it up)
-      const cleanWa = reg.nomor_wa.replace(/[^0-9]/g, '');
+      // Format no_wa consistently, guarding against undefined/null
+      const cleanWa = String(reg.nomor_wa || '').replace(/[^0-9]/g, '');
       
       const newParticipant: ParticipantItem = {
         id: `p-${Date.now()}`,
         nama: reg.nama_lengkap,
         email: reg.email,
         no_wa: cleanWa,
-        nomor_wa: cleanWa, // Assuming this is used for login
+        nomor_wa: cleanWa,
         asal_yayasan_sekolah: reg.nama_lembaga || '-',
         batch_id: reg.batch_id,
         token_pribadi: `SMS-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Math.random().toString(36).substring(2, 6).toUpperCase()}`,
@@ -58,12 +58,8 @@ export const RegistrationManager: React.FC<RegistrationManagerProps> = ({ batche
         nomor_sertifikat: null,
       };
 
-      // Call API to create participant. (Will be handled by the parent to update local state too)
-      await api.post('/api/participants', { 
-        ...newParticipant, 
-        token_unlock_kelas_lain: JSON.stringify(newParticipant.token_unlock_kelas_lain) 
-      });
-      
+      // Call parent handler to create participant and update state.
+      // (The API POST is handled inside App.tsx's handleAddParticipant)
       onParticipantAdded(newParticipant);
       
       // Update local state

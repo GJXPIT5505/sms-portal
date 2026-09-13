@@ -9,9 +9,10 @@ interface LoginPageProps {
   onLoginSuccess: (participant: ParticipantItem) => void;
   onOpenAdminMode?: () => void;
   classes?: ClassItem[];
+  batches?: BatchItem[];
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, classes = [] }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, classes = [], batches = [] }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');
@@ -88,7 +89,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
           <div className="w-full max-w-sm mx-auto space-y-10">
             {/* Logo & Header */}
             <div className="space-y-6 text-center lg:text-left">
-              <div className="inline-block p-1 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/5 border border-amber-500/20 shadow-2xl">
+              <div 
+                className="inline-block p-1 rounded-2xl bg-gradient-to-br from-amber-500/20 to-orange-500/5 border border-amber-500/20 shadow-2xl cursor-default"
+                onDoubleClick={onOpenAdminMode}
+                title="Double click to login as admin"
+              >
                 <img
                   src="/logo_sms_new.png"
                   alt="Logo SMS"
@@ -229,21 +234,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
                   Akses terproteksi. Pastikan nomor Anda terdaftar pada batch pelatihan.
                 </span>
               </div>
-
-              {/* Admin Switch Link */}
-              {onOpenAdminMode && (
-                <div className="flex items-center justify-center gap-2 text-xs">
-                  <span className="text-slate-500">Pengelola / Tim Admin?</span>
-                  <button
-                    type="button"
-                    onClick={onOpenAdminMode}
-                    className="text-amber-500 font-semibold hover:text-amber-400 transition-colors flex items-center gap-1 group cursor-pointer"
-                  >
-                    Login di sini
-                    <ChevronRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                  </button>
-                </div>
-              )}
             </div>
             
             <p className="text-center text-[10px] text-slate-600 uppercase tracking-widest pt-4">
