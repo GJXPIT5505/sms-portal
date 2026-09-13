@@ -149,7 +149,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdmi
                   
                   <div className="pt-2">
                     <Turnstile 
-                      siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY || '1x00000000000000000000AA'} 
+                      siteKey={import.meta.env.VITE_TURNSTILE_SITE_KEY || '0x4AAAAAAEyE6sMxkbWnZO19'} 
                       onSuccess={(token) => setTurnstileToken(token)}
                       options={{
                         theme: 'dark'
