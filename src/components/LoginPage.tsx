@@ -8,12 +8,11 @@ import { api } from '../api';
 interface LoginPageProps {
   onLoginSuccess: (participant: ParticipantItem) => void;
   onOpenAdminMode?: () => void;
-  participants: ParticipantItem[];
   classes?: ClassItem[];
   batches?: BatchItem[];
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, participants, classes = [], batches = [] }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, classes = [], batches = [] }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');

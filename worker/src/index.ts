@@ -215,16 +215,24 @@ app.post('/api/auth/verify-pin', async (c) => {
   }
 });
 
+// Tables accessible without auth (public read-only)
+const PUBLIC_TABLES = ['classes', 'batches', 'materials'];
+
+function requireAuth(c: any, tableName: string): Response | null {
+  if (PUBLIC_TABLES.includes(tableName)) return null;
+  const authHeader = c.req.header('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return c.json({ error: 'Unauthorized' }, 401);
+  }
+  return null;
+}
+
 // Utility to create generic CRUD endpoints for a given table
 function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string) {
   // GET all
   app.get(`/api/${tableName}`, async (c) => {
-    if (tableName === 'admins') {
-      const authHeader = c.req.header('Authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-    }
+    const authErr = requireAuth(c, tableName);
+    if (authErr) return authErr;
     try {
       const { results } = await c.env.DB.prepare(`SELECT * FROM ${tableName}`).all();
       if (tableName === 'admins') {
@@ -242,12 +250,8 @@ function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string
 
   // GET by ID
   app.get(`/api/${tableName}/:id`, async (c) => {
-    if (tableName === 'admins') {
-      const authHeader = c.req.header('Authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-    }
+    const authErr = requireAuth(c, tableName);
+    if (authErr) return authErr;
     const id = c.req.param('id');
     try {
       const result = await c.env.DB.prepare(`SELECT * FROM ${tableName} WHERE id = ?`).bind(id).first();
@@ -264,12 +268,8 @@ function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string
 
   // CREATE
   app.post(`/api/${tableName}`, async (c) => {
-    if (tableName === 'admins') {
-      const authHeader = c.req.header('Authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-    }
+    const authErr = requireAuth(c, tableName);
+    if (authErr) return authErr;
     try {
       const body = await c.req.json();
       const keys = Object.keys(body);
@@ -294,12 +294,8 @@ function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string
 
   // UPDATE
   app.put(`/api/${tableName}/:id`, async (c) => {
-    if (tableName === 'admins') {
-      const authHeader = c.req.header('Authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-    }
+    const authErr = requireAuth(c, tableName);
+    if (authErr) return authErr;
     try {
       const id = c.req.param('id');
       const body = await c.req.json();
@@ -323,12 +319,8 @@ function setupCrudEndpoints(app: Hono<{ Bindings: Bindings }>, tableName: string
 
   // DELETE
   app.delete(`/api/${tableName}/:id`, async (c) => {
-    if (tableName === 'admins') {
-      const authHeader = c.req.header('Authorization');
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
-        return c.json({ error: 'Unauthorized' }, 401);
-      }
-    }
+    const authErr = requireAuth(c, tableName);
+    if (authErr) return authErr;
     try {
       const id = c.req.param('id');
       await c.env.DB.prepare(`DELETE FROM ${tableName} WHERE id = ?`).bind(id).run();

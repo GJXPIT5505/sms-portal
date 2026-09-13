@@ -55,24 +55,14 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, b, m, p, f] = await Promise.all([
+        const [c, b, m] = await Promise.all([
           api.get<ClassItem[]>('/api/classes'),
           api.get<BatchItem[]>('/api/batches'),
           api.get<MaterialItem[]>('/api/materials'),
-          api.get<ParticipantItem[]>('/api/participants'),
-          api.get<FeedbackItem[]>('/api/feedbacks'),
         ]);
         setClasses(c);
         setBatches(b);
         setMaterials(m);
-        
-        // Parse JSON for tokens
-        const parsedParticipants = p.map(x => ({
-          ...x, 
-          token_unlock_kelas_lain: typeof x.token_unlock_kelas_lain === 'string' ? JSON.parse(x.token_unlock_kelas_lain) : (x.token_unlock_kelas_lain || [])
-        }));
-        setParticipants(parsedParticipants);
-        setFeedbacks(f);
       } catch (e) {
         console.error("Failed to load data", e);
       } finally {
@@ -83,17 +73,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    async function loadAdmins() {
-      if (isAdminLoggedIn) {
-        try {
-          const a = await api.get<AdminItem[]>('/api/admins');
-          setAdmins(a);
-        } catch (e) {
-          console.error("Failed to load admins", e);
-        }
+    async function loadSensitiveData() {
+      if (!isAdminLoggedIn) return;
+      try {
+        const [p, f, a] = await Promise.all([
+          api.get<ParticipantItem[]>('/api/participants'),
+          api.get<FeedbackItem[]>('/api/feedbacks'),
+          api.get<AdminItem[]>('/api/admins'),
+        ]);
+        const parsedParticipants = p.map(x => ({
+          ...x,
+          token_unlock_kelas_lain: typeof x.token_unlock_kelas_lain === 'string' ? JSON.parse(x.token_unlock_kelas_lain) : (x.token_unlock_kelas_lain || [])
+        }));
+        setParticipants(parsedParticipants);
+        setFeedbacks(f);
+        setAdmins(a);
+      } catch (e) {
+        console.error("Failed to load sensitive data", e);
       }
     }
-    loadAdmins();
+    loadSensitiveData();
   }, [isAdminLoggedIn]);
 
   // Persistence Effects
@@ -388,7 +387,6 @@ export default function App() {
         <LoginPage
           onLoginSuccess={handleLoginSuccess}
           onOpenAdminMode={() => setIsAdminMode(true)}
-          participants={participants}
           classes={classes}
           batches={batches}
         />
