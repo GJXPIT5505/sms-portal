@@ -56,6 +56,7 @@ CREATE TABLE materials (
 CREATE TABLE participants (
   id TEXT PRIMARY KEY,
   nama TEXT NOT NULL,
+  email TEXT,
   no_wa TEXT,
   nomor_wa TEXT,
   asal_yayasan_sekolah TEXT,
@@ -148,4 +149,36 @@ CREATE TABLE action_items (
   prioritas TEXT,
   FOREIGN KEY (finance_event_id) REFERENCES finance_events(id) ON DELETE CASCADE,
   FOREIGN KEY (evaluation_point_id) REFERENCES evaluation_points(id) ON DELETE SET NULL
+);
+
+CREATE TABLE registrations (
+  id TEXT PRIMARY KEY,
+  batch_id TEXT,
+  email TEXT NOT NULL,
+  nama_lengkap TEXT NOT NULL,
+  nama_panggilan TEXT,
+  nomor_wa TEXT NOT NULL,
+  jenis_kelamin TEXT,
+  punya_yayasan TEXT,
+  nama_lembaga TEXT,
+  alamat_lembaga TEXT,
+  provinsi TEXT,
+  kota_kabupaten TEXT,
+  program_pendidikan TEXT,
+  tahun_berdiri TEXT,
+  posisi_jabatan TEXT,
+  harapan_training TEXT,
+  sumber_info TEXT,
+  bawa_kendaraan TEXT,
+  status TEXT DEFAULT 'pending',
+  tanggal_daftar TEXT,
+  FOREIGN KEY (batch_id) REFERENCES batches(id) ON DELETE SET NULL
+);
+
+CREATE TABLE otps (
+  id TEXT PRIMARY KEY,
+  participant_id TEXT NOT NULL,
+  pin TEXT NOT NULL,
+  expires_at INTEGER NOT NULL,
+  FOREIGN KEY (participant_id) REFERENCES participants(id) ON DELETE CASCADE
 );

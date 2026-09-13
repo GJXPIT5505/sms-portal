@@ -55,18 +55,16 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, b, m, p, f, a] = await Promise.all([
+        const [c, b, m, p, f] = await Promise.all([
           api.get<ClassItem[]>('/api/classes'),
           api.get<BatchItem[]>('/api/batches'),
           api.get<MaterialItem[]>('/api/materials'),
           api.get<ParticipantItem[]>('/api/participants'),
           api.get<FeedbackItem[]>('/api/feedbacks'),
-          api.get<AdminItem[]>('/api/admins'),
         ]);
         setClasses(c);
         setBatches(b);
         setMaterials(m);
-        setAdmins(a);
         
         // Parse JSON for tokens
         const parsedParticipants = p.map(x => ({
@@ -83,6 +81,20 @@ export default function App() {
     }
     loadData();
   }, []);
+
+  useEffect(() => {
+    async function loadAdmins() {
+      if (isAdminLoggedIn) {
+        try {
+          const a = await api.get<AdminItem[]>('/api/admins');
+          setAdmins(a);
+        } catch (e) {
+          console.error("Failed to load admins", e);
+        }
+      }
+    }
+    loadAdmins();
+  }, [isAdminLoggedIn]);
 
   // Persistence Effects
   useEffect(() => {
@@ -289,6 +301,7 @@ export default function App() {
   const handleLogoutAdmin = () => {
     setIsAdminLoggedIn(false);
     setIsAdminMode(false);
+    localStorage.removeItem('sms_admin_token');
   };
 
   if (isLoading) {
@@ -309,8 +322,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#12100E] font-sans text-slate-100 selection:bg-[#C87A4B] selection:text-white print:bg-white print:text-black">
       
-      {/* Show Top Header only when in Participant mode OR when in Admin login mode */}
-      {(!isAdminMode || !isAdminLoggedIn) && (
+      {/* Show Top Header only when a participant is logged in */}
+      {currentParticipant && !isAdminMode && (
         <Header
           participant={currentParticipant}
           enrolledClass={enrolledClass || null}

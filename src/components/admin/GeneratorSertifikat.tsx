@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ParticipantItem, ClassItem, BatchItem } from '../../types';
+import jsPDF from 'jspdf';
 import { api } from '../../api';
 import {
   Award,
@@ -200,14 +201,13 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         updatedUrl = `${updatedUrl}#pos=${encodeURIComponent(posStr)}`;
       }
       
-      const updatedBatch = {
+      const updatedBatch: any = {
         ...selectedBatch,
-        template_positions: posStr,
         url_template_sertifikat: updatedUrl,
       };
+      delete updatedBatch.template_positions; // Prevents DB "no such column" error
       
       onUpdateBatch(updatedBatch);
-      selectedBatch.template_positions = posStr;
       selectedBatch.url_template_sertifikat = updatedUrl;
       alert('Konfigurasi posisi teks berhasil disimpan!');
     }
@@ -230,6 +230,20 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
   const [draggingKey, setDraggingKey] = useState<
     keyof ElementPositions | null
   >(null);
+
+  // Scale state for responsive font size
+  const [canvasScale, setCanvasScale] = useState(1);
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      if (entries[0]) {
+        // Assume 800px is the reference width for size 1.0 scale
+        setCanvasScale(entries[0].contentRect.width / 800);
+      }
+    });
+    observer.observe(canvasRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const handleCanvasMouseDown = (
     key: keyof ElementPositions,
@@ -294,8 +308,11 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
   const [generationSummary, setGenerationSummary] = useState<{
     count: number;
     batchName: string;
-    generatedList: { nama: string; noCert: string }[];
+    generatedList: { nama: string; noCert: string; kelas: string; tanggal: string }[];
   } | null>(null);
+
+  // 6. Download PDF State
+  const [isDownloading, setIsDownloading] = useState<boolean>(false);
 
   // 5. Generation Handler (With required TODO comment)
   const handleGenerateSertifikat = async () => {
@@ -342,7 +359,14 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
 
       // Update parent state
       onUpdateParticipantStatus(p.id, 'sudah', certNo);
-      generatedResults.push({ nama: p.nama, noCert: certNo });
+      generatedResults.push({ 
+        nama: p.nama, 
+        noCert: certNo, 
+        kelas: pClass?.nama_kelas || 'Kelas SMS',
+        tanggal: pBatch?.tanggal_mulai && pBatch?.tanggal_selesai 
+          ? `${pBatch.tanggal_mulai} s.d ${pBatch.tanggal_selesai}`
+          : 'Tanggal Pelatihan'
+      });
 
       const progress = Math.round(
         ((i + 1) / selectedParticipantsList.length) * 100
@@ -356,6 +380,91 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
       batchName: selectedBatch?.nama_batch || 'Batch SMS IDN',
       generatedList: generatedResults,
     });
+  };
+
+  const handleDownloadPDF = async () => {
+    if (!generationSummary || generationSummary.generatedList.length === 0) return;
+    if (!selectedBatch?.url_template_sertifikat) {
+      alert('Template sertifikat belum diunggah.');
+      return;
+    }
+
+    setIsDownloading(true);
+
+    try {
+      // Load template image
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      img.src = selectedBatch.url_template_sertifikat;
+      
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = () => reject(new Error('Gagal memuat template gambar'));
+      });
+
+      const width = img.width;
+      const height = img.height;
+
+      // Initialize jsPDF with image dimensions (portrait or landscape based on width/height)
+      const orientation = width > height ? 'l' : 'p';
+      const pdf = new jsPDF({
+        orientation: orientation,
+        unit: 'px',
+        format: [width, height],
+      });
+
+      // Ratio for font size scaling (preview is 800px wide)
+      const scaleRatio = width / 800;
+
+      for (let i = 0; i < generationSummary.generatedList.length; i++) {
+        const item = generationSummary.generatedList[i];
+        
+        // Create canvas
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        
+        if (!ctx) continue;
+
+        // Draw background
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Draw Texts
+        const drawText = (key: keyof ElementPositions, text: string) => {
+          const pos = positions[key];
+          const x = (pos.x / 100) * width;
+          const y = (pos.y / 100) * height;
+          const fontSize = pos.fontSize * scaleRatio;
+          
+          ctx.font = `${pos.isBold ? 'bold' : 'normal'} ${fontSize}px sans-serif`;
+          ctx.fillStyle = pos.color;
+          ctx.textAlign = 'center'; // Assuming center alignment as in preview
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, x, y);
+        };
+
+        drawText('nama', item.nama);
+        drawText('kelas', item.kelas);
+        drawText('tanggal', item.tanggal);
+        drawText('nomor', item.noCert);
+
+        // Add to PDF
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        
+        if (i > 0) {
+          pdf.addPage([width, height], orientation);
+        }
+        pdf.addImage(imgData, 'JPEG', 0, 0, width, height);
+      }
+
+      pdf.save(`Sertifikat_${generationSummary.batchName.replace(/\\s+/g, '_')}.pdf`);
+
+    } catch (err: any) {
+      alert('Terjadi kesalahan saat mengunduh PDF: ' + err.message);
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
@@ -414,6 +523,31 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
               <Users className="w-4 h-4" />
               <span>Lihat di Kelola Peserta</span>
               <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Download Buttons Section */}
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              onClick={handleDownloadPDF}
+              disabled={isDownloading}
+              className={`px-5 py-2.5 font-black rounded-xl text-xs flex items-center gap-2 shadow-md transition-all ${
+                isDownloading
+                  ? 'bg-emerald-500/50 text-emerald-900 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-emerald-400 to-emerald-500 hover:from-emerald-300 hover:to-emerald-400 text-slate-950 cursor-pointer'
+              }`}
+            >
+              {isDownloading ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Memproses PDF...</span>
+                </>
+              ) : (
+                <>
+                  <FileText className="w-4 h-4" />
+                  <span>Download Semua Sertifikat (PDF)</span>
+                </>
+              )}
             </button>
           </div>
 
@@ -937,7 +1071,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     top: `${positions.nama.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: positions.nama.color,
-                    fontSize: `${positions.nama.fontSize}px`,
+                    fontSize: `${positions.nama.fontSize * canvasScale}px`,
                   }}
                   className={`absolute font-serif font-black uppercase tracking-wider whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
                     activeElementKey === 'nama'
@@ -956,7 +1090,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     top: `${positions.kelas.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: positions.kelas.color,
-                    fontSize: `${positions.kelas.fontSize}px`,
+                    fontSize: `${positions.kelas.fontSize * canvasScale}px`,
                   }}
                   className={`absolute font-sans font-semibold whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
                     activeElementKey === 'kelas'
@@ -975,7 +1109,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     top: `${positions.tanggal.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: positions.tanggal.color,
-                    fontSize: `${positions.tanggal.fontSize}px`,
+                    fontSize: `${positions.tanggal.fontSize * canvasScale}px`,
                   }}
                   className={`absolute font-sans whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
                     activeElementKey === 'tanggal'
@@ -994,7 +1128,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     top: `${positions.nomor.y}%`,
                     transform: 'translate(-50%, -50%)',
                     color: positions.nomor.color,
-                    fontSize: `${positions.nomor.fontSize}px`,
+                    fontSize: `${positions.nomor.fontSize * canvasScale}px`,
                   }}
                   className={`absolute font-mono font-bold whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
                     activeElementKey === 'nomor'

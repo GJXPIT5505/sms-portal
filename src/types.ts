@@ -39,13 +39,14 @@ export interface MaterialItem {
 export interface ParticipantItem {
   id: string;
   nama: string;
-  no_wa: string;
+  email?: string;
+  no_wa?: string;
   nomor_wa?: string;
-  asal_yayasan_sekolah: string;
+  asal_yayasan_sekolah?: string;
   batch_id: string;
-  token_pribadi: string; // SMS-XXXX-XXXX
-  token_unlock_kelas_lain: string[]; // list of class_id
-  status_sertifikat: CertificateStatus;
+  token_pribadi: string;
+  token_unlock_kelas_lain?: string[];
+  status_sertifikat: 'sudah' | 'belum';
   url_sertifikat: string | null;
   nomor_sertifikat: string | null;
 }
@@ -170,4 +171,29 @@ export interface ExpenseItem {
   jumlah: number;
   keterangan: string;
   link_bukti?: string;
+}
+
+export type RegistrationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface RegistrationItem {
+  id: string;
+  batch_id: string;
+  email: string;
+  nama_lengkap: string;
+  nama_panggilan: string;
+  nomor_wa: string;
+  jenis_kelamin: string;
+  punya_yayasan: string;
+  nama_lembaga: string;
+  alamat_lembaga: string;
+  provinsi: string;
+  kota_kabupaten: string;
+  program_pendidikan: string;
+  tahun_berdiri: string;
+  posisi_jabatan: string;
+  harapan_training: string;
+  sumber_info: string;
+  bawa_kendaraan: string;
+  status: RegistrationStatus;
+  tanggal_daftar: string;
 }

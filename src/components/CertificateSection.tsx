@@ -20,6 +20,20 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
   const isAvailable = participant.status_sertifikat === 'sudah';
   const certificateRef = React.useRef<HTMLDivElement>(null);
 
+  // Scale state for responsive font size
+  const [canvasScale, setCanvasScale] = React.useState(1);
+  React.useEffect(() => {
+    if (!certificateRef.current) return;
+    const observer = new ResizeObserver((entries) => {
+      if (entries[0]) {
+        // Assume 800px is the reference width for size 1.0 scale
+        setCanvasScale(entries[0].contentRect.width / 800);
+      }
+    });
+    observer.observe(certificateRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   const handleDownload = async () => {
     if (participant.url_sertifikat && participant.url_sertifikat.startsWith('http') && !participant.url_sertifikat.includes('example.com')) {
       window.open(participant.url_sertifikat, '_blank');
@@ -161,7 +175,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.nama.color,
                     WebkitTextFillColor: customPositions.nama.color,
-                    fontSize: `${customPositions.nama.fontSize}px`,
+                    fontSize: `${customPositions.nama.fontSize * canvasScale}px`,
                   }}
                   className="font-serif font-black uppercase tracking-wider whitespace-nowrap"
                 >
@@ -177,7 +191,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.kelas.color,
                     WebkitTextFillColor: customPositions.kelas.color,
-                    fontSize: `${customPositions.kelas.fontSize}px`,
+                    fontSize: `${customPositions.kelas.fontSize * canvasScale}px`,
                   }}
                   className="font-bold uppercase tracking-widest"
                 >
@@ -193,7 +207,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.tanggal.color,
                     WebkitTextFillColor: customPositions.tanggal.color,
-                    fontSize: `${customPositions.tanggal.fontSize}px`,
+                    fontSize: `${customPositions.tanggal.fontSize * canvasScale}px`,
                   }}
                   className="font-semibold"
                 >
@@ -209,7 +223,7 @@ export const CertificateSection: React.FC<CertificateSectionProps> = ({
                     transform: 'translate(-50%, -50%)',
                     color: customPositions.nomor.color,
                     WebkitTextFillColor: customPositions.nomor.color,
-                    fontSize: `${customPositions.nomor.fontSize}px`,
+                    fontSize: `${customPositions.nomor.fontSize * canvasScale}px`,
                   }}
                   className="font-mono tracking-widest font-bold uppercase"
                 >

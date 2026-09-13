@@ -12,6 +12,7 @@ import { KelolaPesertaBatch } from './KelolaPesertaBatch';
 import { ManajemenAdmin } from './ManajemenAdmin';
 import { GeneratorSertifikat } from './GeneratorSertifikat';
 import { RekapFeedback } from './RekapFeedback';
+import { RegistrationManager } from './RegistrationManager';
 import { PanduanTimSMS } from './PanduanTimSMS';
 import { ModulKeuangan } from './ModulKeuangan';
 import {
@@ -33,6 +34,7 @@ import {
   ChevronRight,
   Menu,
   X as XIcon,
+  UserPlus
 } from 'lucide-react';
 
 interface AdminDashboardProps {
@@ -87,7 +89,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onSwitchToParticipant,
 }) => {
   const [activeMenu, setActiveMenu] = useState<
-    'overview' | 'classes_materials' | 'participants_batches' | 'finance' | 'certificates' | 'feedbacks' | 'guidelines' | 'admins'
+    'overview' | 'classes_materials' | 'participants_batches' | 'finance' | 'certificates' | 'feedbacks' | 'guidelines' | 'admins' | 'registrations'
   >('overview');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -137,6 +139,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'admins',
       label: 'Manajemen Admin',
       icon: <Shield className="w-4 h-4" />,
+    },
+    {
+      id: 'registrations',
+      label: 'Kelola Pendaftar',
+      icon: <UserPlus className="w-4 h-4" />,
     },
   ];
 
@@ -450,6 +457,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 admins={admins}
                 onAddAdmin={onAddAdmin}
                 onDeleteAdmin={onDeleteAdmin}
+              />
+            </div>
+          )}
+
+          {/* PAGE 8: KELOLA PENDAFTAR */}
+          {activeMenu === 'registrations' && (
+            <div className="animate-fade-in">
+              <RegistrationManager
+                batches={batches}
+                onParticipantAdded={onAddParticipant}
               />
             </div>
           )}

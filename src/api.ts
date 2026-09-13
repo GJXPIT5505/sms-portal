@@ -2,7 +2,11 @@ const API_URL = import.meta.env.VITE_API_URL || 'https://sms-portal-api.gilangja
 
 export const api = {
   async get<T>(path: string): Promise<T> {
-    const res = await fetch(`${API_URL}${path}`);
+    const headers: Record<string, string> = {};
+    const token = localStorage.getItem('sms_admin_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch(`${API_URL}${path}`, { headers });
     if (!res.ok) throw new Error(await res.text());
     return res.json();
   },
@@ -10,6 +14,8 @@ export const api = {
     const isFormData = data instanceof FormData;
     const headers: Record<string, string> = {};
     if (!isFormData) headers['Content-Type'] = 'application/json';
+    const token = localStorage.getItem('sms_admin_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const res = await fetch(`${API_URL}${path}`, {
       method: 'POST',
@@ -23,6 +29,8 @@ export const api = {
     const isFormData = data instanceof FormData;
     const headers: Record<string, string> = {};
     if (!isFormData) headers['Content-Type'] = 'application/json';
+    const token = localStorage.getItem('sms_admin_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
 
     const res = await fetch(`${API_URL}${path}`, {
       method: 'PUT',
@@ -33,7 +41,11 @@ export const api = {
     return res.json();
   },
   async delete(path: string): Promise<void> {
-    const res = await fetch(`${API_URL}${path}`, { method: 'DELETE' });
+    const headers: Record<string, string> = {};
+    const token = localStorage.getItem('sms_admin_token');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const res = await fetch(`${API_URL}${path}`, { method: 'DELETE', headers });
     if (!res.ok) throw new Error(await res.text());
   }
 };

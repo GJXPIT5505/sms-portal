@@ -19,22 +19,29 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
     setIsLoading(true);
 
-    setTimeout(() => {
-      // Hardcoded Admin Login OR DB Admin Login
-      if ((username.trim() === 'smsidn' && password === 'smsidnmantab123') ||
-          admins.some(a => a.username === username.trim() && a.password === password)) {
-        setIsLoading(false);
+    try {
+      const { api } = await import('../../api');
+      const res = await api.post<{ success: boolean; token?: string }>('/api/auth/admin', {
+        username: username.trim(),
+        password,
+      });
+      
+      if (res.success && res.token) {
+        localStorage.setItem('sms_admin_token', res.token);
         onLoginSuccess();
       } else {
-        setIsLoading(false);
         setErrorMsg('Username atau password admin salah!');
       }
-    }, 400);
+    } catch (e) {
+      setErrorMsg('Username atau password admin salah!');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
