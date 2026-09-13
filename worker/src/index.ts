@@ -15,10 +15,10 @@ app.use('*', cors());
 
 app.get('/', (c) => c.text('SMS Portal API is running!'));
 
-// Public: only batch id + judul for registration form dropdown
+// Public: only batch id + nama_batch for registration form dropdown
 app.get('/api/public/batches', async (c) => {
   try {
-    const { results } = await c.env.DB.prepare('SELECT id, judul FROM batches').all();
+    const { results } = await c.env.DB.prepare('SELECT id, nama_batch FROM batches').all();
     return c.json(results);
   } catch (e: any) {
     return c.json({ error: e.message }, 500);
