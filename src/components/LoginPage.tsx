@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ParticipantItem, ClassItem, BatchItem } from '../types';
+import { ParticipantItem, ClassItem } from '../types';
 import { Key, ArrowRight, Shield, Sparkles, ShieldAlert, GraduationCap, ChevronRight, UserPlus, Mail } from 'lucide-react';
 import { RegistrationModal } from './RegistrationModal';
 import { Turnstile } from '@marsidev/react-turnstile';
@@ -9,10 +9,9 @@ interface LoginPageProps {
   onLoginSuccess: (participant: ParticipantItem) => void;
   onOpenAdminMode?: () => void;
   classes?: ClassItem[];
-  batches?: BatchItem[];
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, classes = [], batches = [] }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, onOpenAdminMode, classes = [] }) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [identifier, setIdentifier] = useState('');
   const [turnstileToken, setTurnstileToken] = useState('');

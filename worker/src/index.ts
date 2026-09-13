@@ -15,6 +15,16 @@ app.use('*', cors());
 
 app.get('/', (c) => c.text('SMS Portal API is running!'));
 
+// Public: only batch id + judul for registration form dropdown
+app.get('/api/public/batches', async (c) => {
+  try {
+    const { results } = await c.env.DB.prepare('SELECT id, judul FROM batches').all();
+    return c.json(results);
+  } catch (e: any) {
+    return c.json({ error: e.message }, 500);
+  }
+});
+
 // File Upload Endpoint
 app.post('/api/upload', async (c) => {
   try {
@@ -216,7 +226,7 @@ app.post('/api/auth/verify-pin', async (c) => {
 });
 
 // Tables accessible without auth (public read-only)
-const PUBLIC_TABLES = ['classes', 'batches', 'materials'];
+const PUBLIC_TABLES = ['classes'];
 
 function requireAuth(c: any, tableName: string): Response | null {
   if (PUBLIC_TABLES.includes(tableName)) return null;

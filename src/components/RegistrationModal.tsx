@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { BatchItem, RegistrationItem } from '../types';
 import { api } from '../api';
@@ -6,10 +6,18 @@ import { api } from '../api';
 interface RegistrationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  batches: BatchItem[];
 }
 
-export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, onClose, batches }) => {
+export const RegistrationModal: React.FC<RegistrationModalProps> = ({ isOpen, onClose }) => {
+  const [batches, setBatches] = useState<BatchItem[]>([]);
+  
+  useEffect(() => {
+    if (!isOpen) return;
+    fetch((import.meta.env.VITE_API_URL || 'https://sms-portal-api.gilangjanuar210.workers.dev') + '/api/public/batches')
+      .then(r => r.json())
+      .then(data => setBatches(data))
+      .catch(() => {});
+  }, [isOpen]);
   const [formData, setFormData] = useState<Partial<RegistrationItem>>({
     batch_id: '',
     email: '',

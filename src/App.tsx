@@ -55,14 +55,8 @@ export default function App() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [c, b, m] = await Promise.all([
-          api.get<ClassItem[]>('/api/classes'),
-          api.get<BatchItem[]>('/api/batches'),
-          api.get<MaterialItem[]>('/api/materials'),
-        ]);
+        const c = await api.get<ClassItem[]>('/api/classes');
         setClasses(c);
-        setBatches(b);
-        setMaterials(m);
       } catch (e) {
         console.error("Failed to load data", e);
       } finally {
@@ -74,26 +68,37 @@ export default function App() {
 
   useEffect(() => {
     async function loadSensitiveData() {
-      if (!isAdminLoggedIn) return;
+      if (!isAdminLoggedIn && !currentParticipant) return;
       try {
-        const [p, f, a] = await Promise.all([
-          api.get<ParticipantItem[]>('/api/participants'),
-          api.get<FeedbackItem[]>('/api/feedbacks'),
-          api.get<AdminItem[]>('/api/admins'),
-        ]);
-        const parsedParticipants = p.map(x => ({
-          ...x,
-          token_unlock_kelas_lain: typeof x.token_unlock_kelas_lain === 'string' ? JSON.parse(x.token_unlock_kelas_lain) : (x.token_unlock_kelas_lain || [])
-        }));
-        setParticipants(parsedParticipants);
-        setFeedbacks(f);
-        setAdmins(a);
+        const fetches: Promise<any>[] = [
+          api.get<BatchItem[]>('/api/batches'),
+          api.get<MaterialItem[]>('/api/materials'),
+        ];
+        if (isAdminLoggedIn) {
+          fetches.push(
+            api.get<ParticipantItem[]>('/api/participants'),
+            api.get<FeedbackItem[]>('/api/feedbacks'),
+            api.get<AdminItem[]>('/api/admins'),
+          );
+        }
+        const results = await Promise.all(fetches);
+        setBatches(results[0]);
+        setMaterials(results[1]);
+        if (isAdminLoggedIn) {
+          const parsedParticipants = (results[2] as ParticipantItem[]).map(x => ({
+            ...x,
+            token_unlock_kelas_lain: typeof x.token_unlock_kelas_lain === 'string' ? JSON.parse(x.token_unlock_kelas_lain) : (x.token_unlock_kelas_lain || [])
+          }));
+          setParticipants(parsedParticipants);
+          setFeedbacks(results[3]);
+          setAdmins(results[4]);
+        }
       } catch (e) {
         console.error("Failed to load sensitive data", e);
       }
     }
     loadSensitiveData();
-  }, [isAdminLoggedIn]);
+  }, [isAdminLoggedIn, currentParticipant?.id]);
 
   // Persistence Effects
   useEffect(() => {
@@ -116,6 +121,10 @@ export default function App() {
 
   // Handlers for Participant Actions
   const handleLoginSuccess = (participant: ParticipantItem) => {
+    // Store participant token for authenticated API calls
+    if (participant.token_pribadi) {
+      localStorage.setItem('sms_participant_token', participant.token_pribadi);
+    }
     setCurrentParticipant(participant);
     setUnlockedClasses(participant.token_unlock_kelas_lain || []);
   };
@@ -125,6 +134,10 @@ export default function App() {
     setUnlockedClasses([]);
     setIsUnlockModalOpen(false);
     setTargetClassIdForUnlock(null);
+    localStorage.removeItem('sms_participant_token');
+    // Clear loaded data so it's not visible after logout
+    setBatches([]);
+    setMaterials([]);
   };
 
   const handleOpenUnlockModal = (classId?: string) => {
@@ -388,7 +401,6 @@ export default function App() {
           onLoginSuccess={handleLoginSuccess}
           onOpenAdminMode={() => setIsAdminMode(true)}
           classes={classes}
-          batches={batches}
         />
       )}
 
