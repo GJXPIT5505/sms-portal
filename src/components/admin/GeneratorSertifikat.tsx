@@ -361,10 +361,10 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
       onUpdateParticipantStatus(p.id, 'sudah', certNo);
       generatedResults.push({ 
         nama: p.nama, 
-        noCert: certNo, 
+        noCert: `No: ${certNo}`, 
         kelas: pClass?.nama_kelas || 'Kelas SMS',
-        tanggal: pBatch?.tanggal_mulai && pBatch?.tanggal_selesai 
-          ? `${pBatch.tanggal_mulai} s.d ${pBatch.tanggal_selesai}`
+        tanggal: pBatch?.tanggal_pelaksanaan 
+          ? `Tanggal: ${pBatch.tanggal_pelaksanaan}`
           : 'Tanggal Pelatihan'
       });
 
@@ -437,11 +437,22 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
           const y = (pos.y / 100) * height;
           const fontSize = pos.fontSize * scaleRatio;
           
-          ctx.font = `${pos.isBold ? 'bold' : 'normal'} ${fontSize}px sans-serif`;
+          let fontFamily = 'sans-serif';
+          let outputText = text;
+          if (key === 'nama') {
+            fontFamily = 'Georgia, "Times New Roman", serif';
+            outputText = text.toUpperCase();
+          } else if (key === 'nomor') {
+            fontFamily = '"Courier New", Courier, monospace';
+          } else {
+            fontFamily = 'Arial, Helvetica, sans-serif';
+          }
+          
+          ctx.font = `${pos.isBold ? 'bold' : 'normal'} ${fontSize}px ${fontFamily}`;
           ctx.fillStyle = pos.color;
           ctx.textAlign = 'center'; // Assuming center alignment as in preview
           ctx.textBaseline = 'middle';
-          ctx.fillText(text, x, y);
+          ctx.fillText(outputText, x, y);
         };
 
         drawText('nama', item.nama);
