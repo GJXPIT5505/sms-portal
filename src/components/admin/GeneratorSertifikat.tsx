@@ -277,12 +277,12 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     setDraggingKey(null);
   };
 
-  // Helper for generating certificate number in requested format: SMS/[KODE_KELAS]/[NOMOR_URUT]/[TAHUN]
+  // Helper for generating certificate number in requested format: SMSIDN/[KODE_KELAS]/[NOMOR_URUT]/[TAHUN]
   const generateFormattedCertNumber = (
     className?: string,
     index: number = 0
   ) => {
-    let kodeKelas = 'SMS';
+    let kodeKelas = 'UMUM';
     if (className) {
       const upper = className.toUpperCase();
       if (upper.includes('MANAJEMEN')) kodeKelas = 'MANAJEMEN';
@@ -290,14 +290,17 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
       else if (upper.includes('OPERASIONAL')) kodeKelas = 'OPERASIONAL';
       else if (upper.includes('KEPALA') || upper.includes('LEADERSHIP'))
         kodeKelas = 'LEADERSHIP';
+      else if (upper.includes('AI')) kodeKelas = 'AI';
+      else if (upper.includes('IT')) kodeKelas = 'IT';
       else {
-        const words = upper.split(' ').map((w) => w.replace(/[^A-Z]/g, ''));
-        kodeKelas = words[0] || 'SMS';
+        const withoutSMS = upper.replace('SMS', '').trim();
+        const words = withoutSMS.split(' ').map((w) => w.replace(/[^A-Z]/g, ''));
+        kodeKelas = words[0] || 'UMUM';
       }
     }
     const nomorUrut = String(index + 1).padStart(3, '0');
     const tahun = new Date().getFullYear();
-    return `SMS/${kodeKelas}/${nomorUrut}/${tahun}`;
+    return `SMSIDN/${kodeKelas}/${nomorUrut}/${tahun}`;
   };
 
   // 5. Generation Process & Summary State
