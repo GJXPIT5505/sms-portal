@@ -277,19 +277,25 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
     setDraggingKey(null);
   };
 
-  // Helper for generating certificate number in requested format: SMSIDN/[KODE_KELAS]/[NOMOR_URUT]/[TAHUN]
+  // Helper to convert month to Roman Numeral
+  const getRomanMonth = (month: number) => {
+    const roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+    return roman[month] || "";
+  };
+
+  // Helper for generating certificate number in requested format: [NOMOR_URUT]/SMSIDN/[KODE_KELAS]/[BULAN_ROMAWI]/[TAHUN]
   const generateFormattedCertNumber = (
     className?: string,
-    index: number = 0
+    sequenceNumber: number = 1
   ) => {
     let kodeKelas = 'UMUM';
     if (className) {
       const upper = className.toUpperCase();
-      if (upper.includes('MANAJEMEN')) kodeKelas = 'MANAJEMEN';
+      if (upper.includes('MANAJEMEN')) kodeKelas = 'MM';
       else if (upper.includes('AKUNTANSI')) kodeKelas = 'AKUNTANSI';
       else if (upper.includes('OPERASIONAL')) kodeKelas = 'OPERASIONAL';
       else if (upper.includes('KEPALA') || upper.includes('LEADERSHIP'))
-        kodeKelas = 'LEADERSHIP';
+        kodeKelas = 'KS';
       else if (upper.includes('AI')) kodeKelas = 'AI';
       else if (upper.includes('IT')) kodeKelas = 'IT';
       else {
@@ -298,9 +304,11 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         kodeKelas = words[0] || 'UMUM';
       }
     }
-    const nomorUrut = String(index + 1).padStart(3, '0');
-    const tahun = new Date().getFullYear();
-    return `SMSIDN/${kodeKelas}/${nomorUrut}/${tahun}`;
+    const nomorUrut = String(sequenceNumber).padStart(3, '0');
+    const date = new Date();
+    const tahun = date.getFullYear();
+    const bulan = getRomanMonth(date.getMonth() + 1);
+    return `${nomorUrut}/SMSIDN/${kodeKelas}/${bulan}/${tahun}`;
   };
 
   // 5. Generation Process & Summary State
@@ -338,7 +346,10 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
       selectedParticipantIds.includes(p.id)
     );
 
-    const generatedResults: { nama: string; noCert: string }[] = [];
+    const generatedResults: { nama: string; noCert: string; kelas: string; tanggal: string }[] = [];
+    
+    // Store current sequence number per class
+    const nextSeqByClass: Record<string, number> = {};
 
     // Simulate batch generation progress
     for (let i = 0; i < selectedParticipantsList.length; i++) {
@@ -353,9 +364,35 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         ? classes.find((c) => c.id === pBatch.class_id)
         : undefined;
 
-      // Format certificate number: SMS/[KODE_KELAS]/[NOMOR_URUT]/[TAHUN]
-      const certNo =
-        p.nomor_sertifikat || generateFormattedCertNumber(pClass?.nama_kelas, i);
+      let certNo = p.nomor_sertifikat;
+      if (!certNo && pClass) {
+        if (!nextSeqByClass[pClass.id]) {
+          // Initialize sequence number for this class based on past participants
+          const classBatches = batches.filter(b => b.class_id === pClass.id).map(b => b.id);
+          const certifiedParticipants = participants.filter(
+            cp => classBatches.includes(cp.batch_id) && cp.nomor_sertifikat
+          );
+          let maxNumber = 0;
+          for (const cp of certifiedParticipants) {
+            if (!cp.nomor_sertifikat) continue;
+            const parts = cp.nomor_sertifikat.split('/');
+            let numStr = parts[0];
+            if (parts[0] === 'SMS' || parts[0] === 'SMSIDN') {
+              numStr = parts[2];
+            }
+            const num = parseInt(numStr, 10);
+            if (!isNaN(num) && num > maxNumber && num < 10000) {
+              maxNumber = num;
+            }
+          }
+          nextSeqByClass[pClass.id] = maxNumber + 1;
+        }
+
+        certNo = generateFormattedCertNumber(pClass.nama_kelas, nextSeqByClass[pClass.id]);
+        nextSeqByClass[pClass.id]++;
+      }
+      
+      if (!certNo) certNo = generateFormattedCertNumber('UMUM', 1);
 
       // Simulate step delay
       await new Promise((res) => setTimeout(res, 400));
@@ -1152,7 +1189,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                 >
                   No:{' '}
                   {activePreviewParticipant?.nomor_sertifikat ||
-                    generateFormattedCertNumber(selectedClass?.nama_kelas, 0)}
+                    generateFormattedCertNumber(selectedClass?.nama_kelas, 1)}
                 </div>
               </div>
             </div>
