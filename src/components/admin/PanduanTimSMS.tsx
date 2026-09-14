@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChecklistItem, PhaseKey, TaskStatus } from '../../types';
+import { ChecklistItem, PhaseKey, TaskStatus, SopItem } from '../../types';
 import {
   HelpCircle,
   CheckCircle2,
@@ -24,6 +24,32 @@ import {
   ChevronUp,
   ShieldCheck,
 } from 'lucide-react';
+
+const INITIAL_SOPS: SopItem[] = [
+  {
+    id: 'sop-001',
+    title: 'SOP Konsep 7-Eleven (07.00 - 23.00 WIB)',
+    subtitle: 'Jadwal intensif pelatihan full praktek di lokasi IDN',
+    icon: 'Clock',
+    items: [
+      '07.00 - 08.00 WIB: Sesi pembuka pagi, review materi hari sebelumnya & kesiapan laptop peserta.',
+      '08.00 - 12.00 WIB: Sesi Praktek Utama 1 bersama Trainer Dedi Gunawan / Trainer Ahli.',
+      '13.00 - 17.00 WIB: Sesi Praktek Utama 2, penyelesaian tugas langsung di tempat.',
+      '19.30 - 23.00 WIB: Sesi Mentoring Malam, bedah kasus sekolah & tanya jawab mendalam.'
+    ]
+  },
+  {
+    id: 'sop-002',
+    title: 'SOP Penerbitan Sertifikat',
+    subtitle: 'Syarat kelulusan peserta untuk dapat di-download',
+    icon: 'ShieldCheck',
+    items: [
+      'Kehadiran peserta minimal 90% selama 4 hari masa pelatihan.',
+      'Mengumpulkan seluruh karya praktek (Misal: aplikasi AI sekolah / dokumen SOP kepsek / dsb).',
+      'Admin mengklik tombol "Terbitkan Sertifikat" pada Generator Sertifikat Admin.'
+    ]
+  }
+];
 
 const INITIAL_CHECKLIST: ChecklistItem[] = [
   // H-14 (Persiapan Awal)
@@ -169,6 +195,12 @@ const PHASE_DETAILS: Record<
   PhaseKey,
   { title: string; subtitle: string; iconBg: string; badgeColor: string }
 > = {
+  'H-30': {
+    title: 'H-30 (Perencanaan Awal)',
+    subtitle: 'Perencanaan konsep acara, budget, dan penyusunan panitia',
+    iconBg: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
+    badgeColor: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30',
+  },
   'H-14': {
     title: 'H-14 (Persiapan Awal)',
     subtitle: 'Konfirmasi tempat, pendaftaran, dan penerbitan token awal',
@@ -228,6 +260,84 @@ export const PanduanTimSMS: React.FC = () => {
   useEffect(() => {
     localStorage.setItem('sms_portal_checklist_items', JSON.stringify(items));
   }, [items]);
+
+  // SOP Data State with LocalStorage persistence
+  const [sops, setSops] = useState<SopItem[]>(() => {
+    const saved = localStorage.getItem('sms_portal_sops');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        return INITIAL_SOPS;
+      }
+    }
+    return INITIAL_SOPS;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sms_portal_sops', JSON.stringify(sops));
+  }, [sops]);
+
+  // SOP Modal State
+  const [isSopModalOpen, setIsSopModalOpen] = useState<boolean>(false);
+  const [editingSop, setEditingSop] = useState<SopItem | null>(null);
+  const [formSopTitle, setFormSopTitle] = useState<string>('');
+  const [formSopSubtitle, setFormSopSubtitle] = useState<string>('');
+  const [formSopItems, setFormSopItems] = useState<string>('');
+
+  const handleOpenAddSopModal = () => {
+    setEditingSop(null);
+    setFormSopTitle('');
+    setFormSopSubtitle('');
+    setFormSopItems('');
+    setIsSopModalOpen(true);
+  };
+
+  const handleOpenEditSopModal = (sop: SopItem) => {
+    setEditingSop(sop);
+    setFormSopTitle(sop.title);
+    setFormSopSubtitle(sop.subtitle);
+    setFormSopItems(sop.items.join('\n'));
+    setIsSopModalOpen(true);
+  };
+
+  const handleSubmitSopModal = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formSopTitle.trim()) return;
+
+    const itemsArray = formSopItems.split('\n').filter(i => i.trim() !== '');
+
+    if (editingSop) {
+      setSops((prev) =>
+        prev.map((s) =>
+          s.id === editingSop.id
+            ? {
+                ...s,
+                title: formSopTitle.trim(),
+                subtitle: formSopSubtitle.trim(),
+                items: itemsArray,
+              }
+            : s
+        )
+      );
+    } else {
+      const newSop: SopItem = {
+        id: `sop-${Date.now()}`,
+        title: formSopTitle.trim(),
+        subtitle: formSopSubtitle.trim(),
+        icon: 'CheckCircle2', // default icon
+        items: itemsArray,
+      };
+      setSops((prev) => [...prev, newSop]);
+    }
+    setIsSopModalOpen(false);
+  };
+
+  const handleDeleteSop = (id: string) => {
+    if (confirm('Hapus SOP ini?')) {
+      setSops((prev) => prev.filter((s) => s.id !== id));
+    }
+  };
 
   // Filters State
   const [selectedPhase, setSelectedPhase] = useState<PhaseKey | 'ALL'>('ALL');
@@ -358,7 +468,7 @@ export const PanduanTimSMS: React.FC = () => {
     return true;
   });
 
-  const phasesList: PhaseKey[] = ['H-14', 'H-7', 'H-1', 'Hari-H', 'Pasca-Acara'];
+  const phasesList: PhaseKey[] = ['H-30', 'H-14', 'H-7', 'H-1', 'Hari-H', 'Pasca-Acara'];
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -495,6 +605,7 @@ export const PanduanTimSMS: React.FC = () => {
               className="w-full px-3 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400 cursor-pointer font-semibold"
             >
               <option value="ALL">Semua Fase Pelatihan</option>
+              <option value="H-30">H-30 (Perencanaan Awal)</option>
               <option value="H-14">H-14 (Persiapan Awal)</option>
               <option value="H-7">H-7 (Logistik & Modul)</option>
               <option value="H-1">H-1 (Gladi & Konsumsi)</option>
@@ -686,66 +797,62 @@ export const PanduanTimSMS: React.FC = () => {
           })}
       </div>
 
-      {/* QUICK SOP REFERENCE CARDS (STATIC GUIDELINES) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-        {/* SOP Konsep 7-Eleven */}
-        <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-              <Clock className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">SOP Konsep 7-Eleven (07.00 - 23.00 WIB)</h3>
-              <p className="text-[11px] text-slate-400">Jadwal intensif pelatihan full praktek di lokasi IDN</p>
-            </div>
-          </div>
-
-          <ul className="space-y-3 text-xs text-slate-300">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>07.00 - 08.00 WIB:</strong> Sesi pembuka pagi, review materi hari sebelumnya & kesiapan laptop peserta.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>08.00 - 12.00 WIB:</strong> Sesi Praktek Utama 1 bersama Trainer Dedi Gunawan / Trainer Ahli.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>13.00 - 17.00 WIB:</strong> Sesi Praktek Utama 2, penyelesaian tugas langsung di tempat.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span><strong>19.30 - 23.00 WIB:</strong> Sesi Mentoring Malam, bedah kasus sekolah & tanya jawab mendalam.</span>
-            </li>
-          </ul>
+      {/* DYNAMIC SOP REFERENCE CARDS */}
+      <div className="pt-4 space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-amber-400 flex items-center gap-2">
+            <FileText className="w-4 h-4" />
+            <span>SOP Standar Operasional & Aturan Main</span>
+          </h3>
+          <button
+            onClick={handleOpenAddSopModal}
+            className="px-3 py-1.5 bg-slate-950 hover:bg-slate-800 text-amber-300 border border-amber-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Tambah SOP Baru</span>
+          </button>
         </div>
 
-        {/* SOP Verifikasi & Penerbitan Sertifikat */}
-        <div className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 space-y-4 shadow-xl">
-          <div className="flex items-center gap-3 border-b border-slate-800 pb-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
-              <ShieldCheck className="w-5 h-5" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {sops.length === 0 ? (
+            <div className="col-span-2 p-6 text-center text-xs text-slate-500 bg-slate-950/60 rounded-xl border border-slate-800">
+              Belum ada data SOP. Silakan tambahkan SOP baru.
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-white">SOP Penerbitan Sertifikat</h3>
-              <p className="text-[11px] text-slate-400">Syarat kelulusan peserta untuk dapat di-download</p>
-            </div>
-          </div>
+          ) : (
+            sops.map((sop) => (
+              <div key={sop.id} className="bg-slate-900/90 border border-amber-500/30 rounded-2xl p-6 space-y-4 shadow-xl flex flex-col relative group">
+                <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button onClick={() => handleOpenEditSopModal(sop)} className="p-1.5 bg-slate-950 hover:bg-slate-800 text-slate-300 rounded-lg cursor-pointer transition-colors" title="Edit SOP">
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button onClick={() => handleDeleteSop(sop.id)} className="p-1.5 bg-slate-950 hover:bg-red-900/50 text-slate-300 hover:text-red-400 rounded-lg cursor-pointer transition-colors" title="Hapus SOP">
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                
+                <div className="flex items-center gap-3 border-b border-slate-800 pb-3 pr-16">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                    {sop.icon === 'ShieldCheck' ? <ShieldCheck className="w-5 h-5" /> : <Clock className="w-5 h-5" />}
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-bold text-white">{sop.title}</h3>
+                    <p className="text-[11px] text-slate-400">{sop.subtitle}</p>
+                  </div>
+                </div>
 
-          <ul className="space-y-3 text-xs text-slate-300">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span>Kehadiran peserta minimal 90% selama 4 hari masa pelatihan.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span>Mengumpulkan seluruh karya praktek (Misal: aplikasi AI sekolah / dokumen SOP kepsek / dsb).</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              <span>Admin mengklik tombol <strong>"Terbitkan Sertifikat"</strong> pada Generator Sertifikat Admin.</span>
-            </li>
-          </ul>
+                <ul className="space-y-3 text-xs text-slate-300 flex-1">
+                  {sop.items.map((item, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{item.includes(':') ? (
+                        <><strong>{item.split(':')[0]}:</strong> {item.substring(item.indexOf(':') + 1)}</>
+                      ) : item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -777,6 +884,7 @@ export const PanduanTimSMS: React.FC = () => {
                   onChange={(e) => setFormFase(e.target.value as PhaseKey)}
                   className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-400 cursor-pointer font-semibold"
                 >
+                  <option value="H-30">H-30 (Perencanaan Awal)</option>
                   <option value="H-14">H-14 (Persiapan Awal)</option>
                   <option value="H-7">H-7 (Logistik & Modul)</option>
                   <option value="H-1">H-1 (Gladi & Konsumsi)</option>
@@ -885,6 +993,84 @@ export const PanduanTimSMS: React.FC = () => {
           </div>
         </div>
       )}
+    {/* MODAL FORM: TAMBAH / EDIT SOP */}
+    {isSopModalOpen && (
+      <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="bg-slate-900 border border-amber-500/40 rounded-2xl p-6 max-w-lg w-full space-y-5 shadow-2xl animate-scale-up">
+          
+          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <FileText className="w-4 h-4 text-amber-400" />
+              <span>{editingSop ? 'Edit SOP' : 'Tambah SOP Baru'}</span>
+            </h3>
+            <button
+              onClick={() => setIsSopModalOpen(false)}
+              className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmitSopModal} className="space-y-4 text-xs">
+            {/* Judul SOP */}
+            <div className="space-y-1">
+              <label className="font-bold text-slate-300">Judul SOP</label>
+              <input
+                type="text"
+                required
+                placeholder="Contoh: SOP Konsep 7-Eleven..."
+                value={formSopTitle}
+                onChange={(e) => setFormSopTitle(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            {/* Subjudul */}
+            <div className="space-y-1">
+              <label className="font-bold text-slate-300">Subjudul / Deskripsi Singkat</label>
+              <input
+                type="text"
+                placeholder="Penjelasan singkat tujuan SOP..."
+                value={formSopSubtitle}
+                onChange={(e) => setFormSopSubtitle(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            {/* Butir-butir SOP */}
+            <div className="space-y-1">
+              <label className="font-bold text-slate-300">Poin-poin Instruksi SOP (Satu poin per baris)</label>
+              <textarea
+                required
+                rows={6}
+                placeholder="Ketik poin pertama di sini...&#10;Tekan Enter untuk poin kedua...&#10;Gunakan format 'Waktu: Deskripsi' jika ada jadwal."
+                value={formSopItems}
+                onChange={(e) => setFormSopItems(e.target.value)}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+            </div>
+
+            {/* Submit Buttons */}
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={() => setIsSopModalOpen(false)}
+                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                className="px-5 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg cursor-pointer transition-all"
+              >
+                {editingSop ? 'Simpan Perubahan' : 'Tambah SOP'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    )}
+
     </div>
   );
 };

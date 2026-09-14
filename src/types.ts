@@ -61,9 +61,17 @@ export interface FeedbackItem {
   tanggal: string;
 }
 
-export type PhaseKey = 'H-14' | 'H-7' | 'H-1' | 'Hari-H' | 'Pasca-Acara';
+export type PhaseKey = 'H-30' | 'H-14' | 'H-7' | 'H-1' | 'Hari-H' | 'Pasca-Acara';
 
 export type TaskStatus = 'belum' | 'proses' | 'selesai';
+
+export interface SopItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: string;
+  items: string[];
+}
 
 export interface ChecklistItem {
   id: string;
