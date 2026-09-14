@@ -363,8 +363,8 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         nama: p.nama, 
         noCert: `No: ${certNo}`, 
         kelas: pClass?.nama_kelas || 'Kelas SMS',
-        tanggal: pBatch?.tanggal_pelaksanaan 
-          ? `Tanggal: ${pBatch.tanggal_pelaksanaan}`
+        tanggal: pBatch?.tanggal_mulai && pBatch?.tanggal_selesai 
+          ? `Tanggal: ${pBatch.tanggal_mulai} s.d ${pBatch.tanggal_selesai}`
           : 'Tanggal Pelatihan'
       });
 
@@ -439,7 +439,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
           
           let fontFamily = 'sans-serif';
           let outputText = text;
-          if (key === 'nama') {
+          if (key === 'nama' || key === 'kelas') {
             fontFamily = 'Georgia, "Times New Roman", serif';
             outputText = text.toUpperCase();
           } else if (key === 'nomor') {
@@ -628,7 +628,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                 <div className="font-bold text-white flex items-center justify-between">
                   <span>{selectedClass?.nama_kelas}</span>
                   <span className="text-[10px] text-amber-300 font-mono">
-                    {selectedBatch.tanggal_pelaksanaan}
+                    {selectedBatch.tanggal_mulai} s.d {selectedBatch.tanggal_selesai}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-400">
@@ -1103,7 +1103,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                     color: positions.kelas.color,
                     fontSize: `${positions.kelas.fontSize * canvasScale}px`,
                   }}
-                  className={`absolute font-sans font-semibold whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
+                  className={`absolute font-serif font-black uppercase tracking-wider whitespace-nowrap cursor-grab active:cursor-grabbing px-2 py-0.5 rounded transition-shadow ${
                     activeElementKey === 'kelas'
                       ? 'ring-2 ring-amber-400 bg-amber-950/40 shadow-lg'
                       : 'hover:ring-1 hover:ring-amber-500/50'
@@ -1128,7 +1128,7 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
                       : 'hover:ring-1 hover:ring-amber-500/50'
                   }`}
                 >
-                  Tanggal: {selectedBatch?.tanggal_pelaksanaan || '15-18 Juni 2026'}
+                  Tanggal: {selectedBatch?.tanggal_mulai && selectedBatch?.tanggal_selesai ? `${selectedBatch.tanggal_mulai} s.d ${selectedBatch.tanggal_selesai}` : '15-18 Juni 2026'}
                 </div>
 
                 {/* 4. NOMOR SERTIFIKAT */}
