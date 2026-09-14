@@ -230,6 +230,8 @@ const PUBLIC_TABLES = ['classes'];
 
 function requireAuth(c: any, tableName: string): Response | null {
   if (PUBLIC_TABLES.includes(tableName)) return null;
+  // Allow public registration submissions
+  if (tableName === 'registrations' && c.req.method === 'POST') return null;
   const authHeader = c.req.header('Authorization');
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return c.json({ error: 'Unauthorized' }, 401);
