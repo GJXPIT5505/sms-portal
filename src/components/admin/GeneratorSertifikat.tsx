@@ -365,6 +365,12 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
         : undefined;
 
       let certNo = p.nomor_sertifikat;
+      
+      // Force regenerate if it's the old format (doesn't contain SMSIDN)
+      if (certNo && !certNo.includes('SMSIDN')) {
+        certNo = null;
+      }
+
       if (!certNo && pClass) {
         if (!nextSeqByClass[pClass.id]) {
           // Initialize sequence number for this class based on past participants
@@ -374,12 +380,9 @@ export const GeneratorSertifikat: React.FC<GeneratorSertifikatProps> = ({
           );
           let maxNumber = 0;
           for (const cp of certifiedParticipants) {
-            if (!cp.nomor_sertifikat) continue;
+            if (!cp.nomor_sertifikat || !cp.nomor_sertifikat.includes('SMSIDN')) continue;
             const parts = cp.nomor_sertifikat.split('/');
             let numStr = parts[0];
-            if (parts[0] === 'SMS' || parts[0] === 'SMSIDN') {
-              numStr = parts[2];
-            }
             const num = parseInt(numStr, 10);
             if (!isNaN(num) && num > maxNumber && num < 10000) {
               maxNumber = num;
